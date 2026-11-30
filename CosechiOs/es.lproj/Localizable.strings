@@ -485,11 +485,6 @@
 "crop_image_placeholder" = "Imagen de cultivo no disponible";
 "crop_open_detail" = "Abrir detalle del cultivo";
 "crop_progress_has_note" = "Incluye una nota";
-"crop_reminder_watering" = "Es hora de regar tu cultivo";
-"crop_reminder_fertilize" = "Es hora de fertilizar tu cultivo";
-"crop_reminder_harvest" = "Tu cultivo está listo para cosechar";
-"crop_reminder_generic" = "Tienes un recordatorio de cultivo";
-"crop_season_tip" = "%@ es un buen cultivo para esta temporada";
 "filter_change_category" = "Cambia el filtro de categoría de cultivos";
 "loading" = "Cargando";
 "profile_anonymous" = "Anónimo";
@@ -504,15 +499,9 @@
 "task_add_hint" = "Abre el formulario para crear una tarea";
 "task_edit" = "Editar tarea";
 "task_edit_hint" = "Abre el editor de la tarea";
-"task_mark_complete" = "Marcar como completada";
-"task_mark_incomplete" = "Marcar como pendiente";
 "task_mark_completed" = "Completada";
 "task_mark_pending" = "Pendiente";
-"task_reminder_body" = "Tienes una tarea por hacer";
-"task_status_completed" = "Tarea completada";
-"task_status_pending" = "Tarea pendiente";
 "task_summary_hint" = "Resumen de tareas pendientes y completadas";
-"task_toggle_hint" = "Alterna la tarea entre completada y pendiente";
 "error_message" = "Mensaje de error";
 "image_picker" = "Selector de imágenes";
 "toggle_password_visibility" = "Mostrar u ocultar contraseña";
@@ -535,6 +524,18 @@
 "a11y_reenter_password" = "Vuelve a escribir tu contraseña";
 "a11y_processing_register" = "Procesando tu registro";
 "a11y_xp" = "%d puntos de experiencia";
+"task_reminder_body" = "Tienes una tarea pendiente en tu huerto.";
+"crop_reminder_watering" = "Es hora de regar tu cultivo.";
+"crop_reminder_fertilize" = "Es momento de fertilizar tu cultivo.";
+"crop_reminder_harvest" = "¡Tu cultivo está listo para cosechar!";
+"crop_reminder_generic" = "Revisa tu cultivo hoy.";
+"crop_season_tip" = "Consejo de temporada para %@: revisa riego y plagas esta semana.";
+"task_mark_complete" = "Marcar como completada";
+"task_mark_incomplete" = "Marcar como pendiente";
+"task_toggle_hint" = "Toca dos veces para cambiar el estado de la tarea";
+"task_status_completed" = "Completada";
+"task_status_pending" = "Pendiente";
+
 /* Recomendaciones por clima y ubicación */
 "recommendations_location_prompt" = "Permite usar tu ubicación aproximada para recomendarte cultivos según el clima de tu zona. Solo se envían coordenadas redondeadas (~11 km) a Open-Meteo; no se guarda tu ubicación exacta.";
 "recommendations_location_enable" = "Activar";

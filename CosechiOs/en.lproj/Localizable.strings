@@ -485,11 +485,6 @@
 "crop_image_placeholder" = "Crop image placeholder";
 "crop_open_detail" = "Open crop details";
 "crop_progress_has_note" = "Includes a note";
-"crop_reminder_watering" = "Time to water your crop";
-"crop_reminder_fertilize" = "Time to fertilize your crop";
-"crop_reminder_harvest" = "Your crop is ready to harvest";
-"crop_reminder_generic" = "You have a crop reminder";
-"crop_season_tip" = "%@ is a good crop for this season";
 "filter_change_category" = "Changes the crop category filter";
 "loading" = "Loading";
 "profile_anonymous" = "Anonymous";
@@ -504,15 +499,9 @@
 "task_add_hint" = "Opens the form to create a new task";
 "task_edit" = "Edit task";
 "task_edit_hint" = "Opens the task editor";
-"task_mark_complete" = "Mark as complete";
-"task_mark_incomplete" = "Mark as incomplete";
 "task_mark_completed" = "Completed";
 "task_mark_pending" = "Pending";
-"task_reminder_body" = "You have a task due";
-"task_status_completed" = "Task completed";
-"task_status_pending" = "Task pending";
 "task_summary_hint" = "Summary of pending and completed tasks";
-"task_toggle_hint" = "Toggles the task between completed and pending";
 "error_message" = "Error message";
 "image_picker" = "Image picker";
 "toggle_password_visibility" = "Show or hide password";
@@ -535,6 +524,18 @@
 "a11y_reenter_password" = "Type your password again";
 "a11y_processing_register" = "Creating your account";
 "a11y_xp" = "%d experience points";
+"task_reminder_body" = "You have a pending task in your garden.";
+"crop_reminder_watering" = "Time to water your crop.";
+"crop_reminder_fertilize" = "Time to fertilize your crop.";
+"crop_reminder_harvest" = "Your crop is ready to harvest!";
+"crop_reminder_generic" = "Check on your crop today.";
+"crop_season_tip" = "Seasonal tip for %@: check watering and pests this week.";
+"task_mark_complete" = "Mark as completed";
+"task_mark_incomplete" = "Mark as pending";
+"task_toggle_hint" = "Double tap to change the task status";
+"task_status_completed" = "Completed";
+"task_status_pending" = "Pending";
+
 /* Climate- and location-based recommendations */
 "recommendations_location_prompt" = "Allow your approximate location to get crop suggestions for your local weather. Only rounded coordinates (~11 km) are sent to Open-Meteo; your exact location is never stored.";
 "recommendations_location_enable" = "Enable";
