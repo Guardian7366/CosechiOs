@@ -243,7 +243,10 @@ struct UserProfileView: View {
                 if config?.notificationsEnabled ?? true {
                     Toggle(isOn: Binding(
                         get: { config?.notifyTasks ?? true },
-                        set: { updateConfig(\.notifyTasks, value: $0) }
+                        set: {
+                            updateConfig(\.notifyTasks, value: $0)
+                            refreshTaskNotifications()
+                        }
                     )) {
                         Text(LocalizedStringKey("profile_notify_tasks"))
                             .aeroTextPrimary(theme)
@@ -444,8 +447,16 @@ struct UserProfileView: View {
 
         if enabled {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+            refreshTaskNotifications()
         } else {
             UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        }
+    }
+
+    /// Vuelve a programar (o cancela) los recordatorios de tareas según los interruptores del perfil.
+    private func refreshTaskNotifications() {
+        if let user = config?.user {
+            NotificationHelper.rescheduleAll(forUser: user, context: viewContext)
         }
     }
 

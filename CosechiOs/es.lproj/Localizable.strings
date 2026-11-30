@@ -520,3 +520,15 @@
 "new_progress" = "Nueva historia";
 "error_username_taken" = "Ese nombre de usuario ya está en uso. Elige otro.";
 "error_empty_field" = "Completa todos los campos.";
+
+"task_reminder_body" = "Tienes una tarea pendiente en tu huerto.";
+"crop_reminder_watering" = "Es hora de regar tu cultivo.";
+"crop_reminder_fertilize" = "Es momento de fertilizar tu cultivo.";
+"crop_reminder_harvest" = "¡Tu cultivo está listo para cosechar!";
+"crop_reminder_generic" = "Revisa tu cultivo hoy.";
+"crop_season_tip" = "Consejo de temporada para %@: revisa riego y plagas esta semana.";
+"task_mark_complete" = "Marcar como completada";
+"task_mark_incomplete" = "Marcar como pendiente";
+"task_toggle_hint" = "Toca dos veces para cambiar el estado de la tarea";
+"task_status_completed" = "Completada";
+"task_status_pending" = "Pendiente";

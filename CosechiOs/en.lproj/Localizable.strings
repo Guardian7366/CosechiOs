@@ -520,3 +520,15 @@
 "new_progress" = "New history";
 "error_username_taken" = "Username already taken. Please choose another one.";
 "error_empty_field" = "Please fill in all fields.";
+
+"task_reminder_body" = "You have a pending task in your garden.";
+"crop_reminder_watering" = "Time to water your crop.";
+"crop_reminder_fertilize" = "Time to fertilize your crop.";
+"crop_reminder_harvest" = "Your crop is ready to harvest!";
+"crop_reminder_generic" = "Check on your crop today.";
+"crop_season_tip" = "Seasonal tip for %@: check watering and pests this week.";
+"task_mark_complete" = "Mark as completed";
+"task_mark_incomplete" = "Mark as pending";
+"task_toggle_hint" = "Double tap to change the task status";
+"task_status_completed" = "Completed";
+"task_status_pending" = "Pending";
