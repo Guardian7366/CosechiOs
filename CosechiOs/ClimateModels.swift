@@ -25,10 +25,13 @@ public struct ClimateContext: Codable, Equatable {
     /// Latitud aproximada (se usa para saber el hemisferio y para pedir el clima).
     public let latitude: Double
     public let weather: WeatherSnapshot?
+    /// Cuándo se obtuvo `weather`; permite caducar el pronóstico aunque la latitud se renueve.
+    public let weatherFetchedAt: Date?
 
-    public init(latitude: Double, weather: WeatherSnapshot?) {
+    public init(latitude: Double, weather: WeatherSnapshot?, weatherFetchedAt: Date? = nil) {
         self.latitude = latitude
         self.weather = weather
+        self.weatherFetchedAt = weatherFetchedAt
     }
 }
 

@@ -3,6 +3,7 @@
 // Privacidad: las coordenadas se redondean a 1 decimal (~11 km) antes de enviarse; no se envía nada más.
 
 import Foundation
+import CoreLocation
 
 enum WeatherService {
     /// Redondea a 1 decimal (~11 km) para no revelar la ubicación exacta.
@@ -52,10 +53,18 @@ enum ClimateCache {
     }
 
     static func load() -> ClimateContext? {
+        // Sin permiso de ubicación vigente no se usa (ni se conserva) nada guardado.
+        let status = CLLocationManager().authorizationStatus
+        guard status == .authorizedWhenInUse || status == .authorizedAlways else { clear(); return nil }
         guard let data = UserDefaults.standard.data(forKey: key),
               let entry = try? JSONDecoder().decode(Entry.self, from: data),
               Date().timeIntervalSince(entry.savedAt) < maxAge else { return nil }
-        return entry.context
+        // El pronóstico caduca por separado: renovar la latitud no lo "rejuvenece".
+        let c = entry.context
+        if let at = c.weatherFetchedAt, Date().timeIntervalSince(at) < maxAge {
+            return c
+        }
+        return ClimateContext(latitude: c.latitude, weather: nil, weatherFetchedAt: nil)
     }
 
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }

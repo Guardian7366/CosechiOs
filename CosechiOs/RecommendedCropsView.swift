@@ -61,6 +61,14 @@ struct RecommendedCropsView: View {
                 if location.access == .denied { climate = nil; ClimateCache.clear(); loadRecommendations() }
             }
             // Cada vez que llega una ubicación nueva se consulta el clima y se recalcula.
+            // El permiso puede cambiar desde Ajustes sin que esta vista se recree.
+            .onChange(of: location.access) { _, newAccess in
+                if newAccess == .denied {
+                    climate = nil
+                    ClimateCache.clear()
+                    loadRecommendations()
+                }
+            }
             .onChange(of: location.latitude) { _, _ in
                 Task { await refreshWeather() }
             }
@@ -125,8 +133,15 @@ struct RecommendedCropsView: View {
         guard let lat = location.latitude, let lon = location.longitude else { return }
         weatherUnavailable = false
         let snapshot = await WeatherService.fetch(latitude: lat, longitude: lon)
-        // Aun sin clima se guarda la latitud: sirve para acertar la estación del hemisferio sur.
-        let ctx = ClimateContext(latitude: lat, weather: snapshot ?? climate?.weather)
+        // Si el permiso se retiró mientras se esperaba la respuesta, se descarta el resultado.
+        guard location.access == .authorized else { return }
+        // Aun sin clima se guarda la latitud (redondeada ~11 km): sirve para acertar la estación del hemisferio sur.
+        // Si el servicio falla se conserva el pronóstico anterior con SU fecha original, para que caduque a tiempo.
+        let ctx = ClimateContext(
+            latitude: WeatherService.coarse(lat),
+            weather: snapshot ?? climate?.weather,
+            weatherFetchedAt: snapshot != nil ? Date() : climate?.weatherFetchedAt
+        )
         weatherUnavailable = (snapshot == nil && climate?.weather == nil)
         climate = ctx
         ClimateCache.save(ctx)
@@ -234,7 +249,7 @@ private struct RecommendationCard: View {
                             .accessibilityLabel(Text(LocalizationHelper.shared.localized(cat)))
                     }
 
-                    ForEach(rec.reasons.prefix(3), id: \.self) { reason in
+                    ForEach(rec.reasons.prefix(4), id: \.self) { reason in
                         Text(LocalizationHelper.shared.localized(reason))
                             .font(.caption2)
                             .foregroundColor(.secondary)

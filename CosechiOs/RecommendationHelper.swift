@@ -141,7 +141,8 @@ public struct RecommendationHelper {
                         weather: weather
                     )
                     score += fit.scoreDelta
-                    reasons.append(contentsOf: fit.reasons.map(climateReasonText))
+                    // Al principio: así advertencias de helada/calor no quedan fuera de las razones visibles.
+                    reasons.insert(contentsOf: fit.reasons.map(climateReasonText), at: 0)
                 }
 
                 score += Double.random(in: 0..<4)

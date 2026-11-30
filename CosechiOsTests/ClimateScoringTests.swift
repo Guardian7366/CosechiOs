@@ -61,3 +61,13 @@ struct ClimateScoringTests {
         #expect(!url.contains("19.43"))
     }
 }
+
+struct ClimateCacheTests {
+    @Test func contextRoundTripsWithFetchDate() throws {
+        let ctx = ClimateContext(latitude: 19.4,
+                                 weather: WeatherSnapshot(avgTemp: 20, minTemp: 10, maxTemp: 28),
+                                 weatherFetchedAt: Date(timeIntervalSince1970: 1_000_000))
+        let back = try JSONDecoder().decode(ClimateContext.self, from: JSONEncoder().encode(ctx))
+        #expect(back == ctx)
+    }
+}
