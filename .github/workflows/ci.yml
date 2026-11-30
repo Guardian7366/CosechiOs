@@ -17,12 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Seleccionar Xcode
+      - name: Versión de Xcode
         run: |
-          # El proyecto requiere iOS 18.2 => Xcode 16.2 o superior.
-          if [ -d /Applications/Xcode_16.2.app ]; then
-            sudo xcode-select -s /Applications/Xcode_16.2.app
-          fi
+          # Se usa el Xcode por defecto del runner: su simulador ya viene instalado
+          # (iOS 18.5+), y el proyecto solo exige iOS 18.2 como mínimo.
           xcodebuild -version
 
       - name: Elegir simulador
