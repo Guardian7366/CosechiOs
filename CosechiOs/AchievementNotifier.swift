@@ -49,8 +49,8 @@ final class AchievementNotifier {
 
     private static func scheduleLevelUpNotification(level: Int) {
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notif_level_up_title", comment: "Level up")
-        content.body = String(format: NSLocalizedString("notif_level_up_body", comment: "You reached level %d"), level)
+        content.title = LocalizationHelper.shared.localized("notif_level_up_title")
+        content.body = String(format: LocalizationHelper.shared.localized("notif_level_up_body"), level)
         content.sound = .default
 
         let req = UNNotificationRequest(identifier: "ach_levelup_\(UUID().uuidString)", content: content, trigger: nil)
@@ -59,11 +59,11 @@ final class AchievementNotifier {
 
     private static func scheduleBadgeNotification(badgeIDs: [String]) {
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notif_badge_unlocked_title", comment: "Badge unlocked")
+        content.title = LocalizationHelper.shared.localized("notif_badge_unlocked_title")
         // Use first badge title if available
         let first = badgeIDs.first ?? ""
         let btitle = AchievementManager.badgeDefinitions[first]?.titleKey ?? first
-        content.body = String(format: NSLocalizedString("notif_badge_unlocked_body", comment: "Unlocked: %@"), NSLocalizedString(btitle, comment: ""))
+        content.body = String(format: LocalizationHelper.shared.localized("notif_badge_unlocked_body"), LocalizationHelper.shared.localized(btitle))
         content.sound = .default
 
         let req = UNNotificationRequest(identifier: "ach_badge_\(UUID().uuidString)", content: content, trigger: nil)

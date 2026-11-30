@@ -309,7 +309,7 @@ struct StatisticsView: View {
     private var topCrops: [(name: String, count: Int, crop: Crop?)] {
         var map: [String: (Int, Crop?)] = [:]
         for log in userLogs {
-            let name = log.crop?.name ?? NSLocalizedString("crop_default", comment: "")
+            let name = log.crop?.name ?? LocalizationHelper.shared.localized("crop_default")
             map[name, default: (0, log.crop)] = (map[name, default: (0, nil)].0 + 1, map[name, default: (0, nil)].1 ?? log.crop)
         }
         return map.map { (name, pair) in (name, pair.0, pair.1) }

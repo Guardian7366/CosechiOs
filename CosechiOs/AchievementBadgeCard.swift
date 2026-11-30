@@ -27,13 +27,13 @@ struct AchievementBadgeCard: View {
                         .shadow(radius: 2)
                 }
 
-                Text(NSLocalizedString(def.titleKey, comment: ""))
+                Text(LocalizationHelper.shared.localized(def.titleKey))
                     .font(.footnote).bold()
                     .foregroundColor(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                Text(NSLocalizedString(def.descKey, comment: ""))
+                Text(LocalizationHelper.shared.localized(def.descKey))
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

@@ -62,13 +62,13 @@ struct LoginView: View {
                     .disableAutocorrection(true)
                     .aeroTextField()
                     .accessibilityLabel("login_email")
-                    .accessibilityHint("Introduce tu correo electrónico")
+                    .accessibilityHint(Text("a11y_enter_email"))
 
                 // Password
                 SecureField("login_password", text: $password)
                     .aeroTextField()
                     .accessibilityLabel("login_password")
-                    .accessibilityHint("Introduce tu contraseña")
+                    .accessibilityHint(Text("a11y_enter_password"))
 
                 // Errores
                 if let error = errorMessage {
@@ -87,7 +87,7 @@ struct LoginView: View {
                         ProgressView()
                             .tint(.white)
                             .accessibilityLabel("loading")
-                            .accessibilityHint("Procesando inicio de sesión")
+                            .accessibilityHint(Text("a11y_processing_login"))
                     } else {
                         Text("login_button")
                             .frame(maxWidth: .infinity)
@@ -109,7 +109,7 @@ struct LoginView: View {
                 }
                 .disabled(isLoading)
                 .accessibilityLabel("login_button")
-                .accessibilityHint("Inicia sesión con los datos ingresados")
+                .accessibilityHint(Text("a11y_login_hint"))
 
                 Spacer()
             }

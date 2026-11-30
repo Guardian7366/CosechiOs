@@ -21,8 +21,8 @@ final class AuthViewModel: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .emailTaken: return "El correo ya está en uso."
-            case .usernameTaken: return NSLocalizedString("error_username_taken", comment: "")
-            case .emptyField: return NSLocalizedString("error_empty_field", comment: "")
+            case .usernameTaken: return LocalizationHelper.shared.localized("error_username_taken")
+            case .emptyField: return LocalizationHelper.shared.localized("error_empty_field")
             case .invalidCredentials: return "Correo o contraseña incorrectos."
             case .unknown(let e): return e.localizedDescription
             }

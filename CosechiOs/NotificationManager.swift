@@ -16,25 +16,25 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         // Acciones rápidas
         let completeAction = UNNotificationAction(
             identifier: "COMPLETE_TASK",
-            title: NSLocalizedString("notif_action_complete", comment: "Complete"),
+            title: LocalizationHelper.shared.localized("notif_action_complete"),
             options: [.authenticationRequired]
         )
 
         let snoozeAction = UNNotificationAction(
             identifier: "SNOOZE_TASK",
-            title: NSLocalizedString("notif_action_snooze", comment: "Snooze"),
+            title: LocalizationHelper.shared.localized("notif_action_snooze"),
             options: []
         )
 
         let viewCropAction = UNNotificationAction(
             identifier: "VIEW_CROP",
-            title: NSLocalizedString("notif_action_view_crop", comment: "View crop"),
+            title: LocalizationHelper.shared.localized("notif_action_view_crop"),
             options: [.foreground]
         )
 
         let viewTipsAction = UNNotificationAction(
             identifier: "VIEW_TIPS",
-            title: NSLocalizedString("notif_action_view_tips", comment: "View tips"),
+            title: LocalizationHelper.shared.localized("notif_action_view_tips"),
             options: [.foreground]
         )
 
