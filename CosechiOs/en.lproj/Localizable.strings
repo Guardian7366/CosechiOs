@@ -518,3 +518,5 @@
 /* Dashboard progress logs metric */
 "dashboard_metrics_progresslogs" = "Progress logs";
 "new_progress" = "New history";
+"error_username_taken" = "Username already taken. Please choose another one.";
+"error_empty_field" = "Please fill in all fields.";

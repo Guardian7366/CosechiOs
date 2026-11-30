@@ -518,3 +518,5 @@
 /* Métrica de logs de progreso en dashboard */
 "dashboard_metrics_progresslogs" = "Registros de progreso";
 "new_progress" = "Nueva historia";
+"error_username_taken" = "Ese nombre de usuario ya está en uso. Elige otro.";
+"error_empty_field" = "Completa todos los campos.";

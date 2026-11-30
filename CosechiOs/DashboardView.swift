@@ -23,7 +23,6 @@ struct DashboardView: View {
 
     @State private var showAddTask = false
     @State private var showExplore = false
-    @State private var showDebugMenu = false
 
     // Recomendaciones
     @State private var recommendations: [CropRecommendation] = []
@@ -86,7 +85,6 @@ struct DashboardView: View {
                             .cornerRadius(6)
                             .shadow(color: .black.opacity(0.7), radius: 3, x: 0, y: 1)
                             .font(.headline)
-                            .onTapGesture(count: 3) { showDebugMenu = true }
                             .accessibilityHidden(true) // evita duplicación con navigationTitle
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {
@@ -112,11 +110,6 @@ struct DashboardView: View {
                 .onAppear { loadRecommendations() }
                 .onChange(of: appState.currentUserID) { _ in loadRecommendations() }
             }
-        }
-        .navigationDestination(isPresented: $showDebugMenu) {
-            DebugNotificationsView()
-                .environment(\.managedObjectContext, viewContext)
-                .environmentObject(appState)
         }
     }
 
