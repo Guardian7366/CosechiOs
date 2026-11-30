@@ -646,20 +646,16 @@ struct DashboardView: View {
 
     // MARK: - Recomendaciones: funciones (lógica intacta)
     private func loadRecommendations() {
+        // Core Data: viewContext solo puede usarse en el hilo principal (antes se usaba en segundo plano y cerraba la app).
         isLoadingRecommendations = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            let recs = RecommendationHelper.recommendCrops(
-                context: viewContext,
-                forUserID: appState.currentUserID,
-                maxResults: 8
-            )
-            DispatchQueue.main.async {
-                self.recommendations = recs
-                self.isLoadingRecommendations = false
-                // analytics: marcar mostradas
-                recs.forEach { if let id = $0.crop.cropID { RecommendationAnalytics.logShown(cropID: id) } }
-            }
-        }
+        let recs = RecommendationHelper.recommendCrops(
+            context: viewContext,
+            forUserID: appState.currentUserID,
+            maxResults: 8
+        )
+        recommendations = recs
+        isLoadingRecommendations = false
+        recs.forEach { if let id = $0.crop.cropID { RecommendationAnalytics.logShown(cropID: id) } }
     }
 
     private func addCropToCollection(_ crop: Crop) {

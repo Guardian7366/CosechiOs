@@ -65,8 +65,19 @@ public struct RecommendationHelper {
         return false
     }
 
-    /// Recomendaciones principales
+    /// Recomendaciones principales.
+    /// Thread-safe: toda la lectura de Core Data se ejecuta en la cola propia del contexto.
+    /// Los `Crop` devueltos pertenecen a `context`: úsalos solo en la cola de ese contexto
+    /// (para `viewContext`, el hilo principal).
     public static func recommendCrops(context: NSManagedObjectContext, forUserID: UUID?, maxResults: Int = 8) -> [CropRecommendation] {
+        var result: [CropRecommendation] = []
+        context.performAndWait {
+            result = computeRecommendations(context: context, forUserID: forUserID, maxResults: maxResults)
+        }
+        return result
+    }
+
+    private static func computeRecommendations(context: NSManagedObjectContext, forUserID: UUID?, maxResults: Int) -> [CropRecommendation] {
         do {
             let cr: NSFetchRequest<Crop> = Crop.fetchRequest()
             cr.sortDescriptors = [NSSortDescriptor(keyPath: \Crop.name, ascending: true)]

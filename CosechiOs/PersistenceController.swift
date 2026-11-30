@@ -31,9 +31,25 @@ final class PersistenceController {
         }
 
         // Cargar stores
-        container.loadPersistentStores { storeDescription, error in
+        container.loadPersistentStores { [container] storeDescription, error in
             if let error = error as NSError? {
-                fatalError("❌ Error cargando persistent store: \(error), \(error.userInfo)")
+                print("❌ Error cargando persistent store: \(error), \(error.userInfo)")
+                // La base de datos local no contiene datos críticos: si no se puede abrir
+                // (p. ej. esquema incompatible) se reinicia en vez de cerrar la app.
+                guard let url = storeDescription.url, storeDescription.type != NSInMemoryStoreType else {
+                    fatalError("❌ Error cargando persistent store: \(error)")
+                }
+                do {
+                    try container.persistentStoreCoordinator.destroyPersistentStore(at: url, ofType: storeDescription.type, options: nil)
+                    container.loadPersistentStores { _, retryError in
+                        if let retryError = retryError {
+                            fatalError("❌ No se pudo recrear el persistent store: \(retryError)")
+                        }
+                        print("♻️ Persistent store recreado tras un error de carga")
+                    }
+                } catch {
+                    fatalError("❌ No se pudo reiniciar el persistent store: \(error)")
+                }
             } else {
                 print("✅ Loaded persistent store: \(storeDescription.url?.lastPathComponent ?? storeDescription.type)")
             }
