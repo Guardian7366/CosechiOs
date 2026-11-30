@@ -16,10 +16,18 @@ struct NotificationHistoryView: View {
         FrutigerAeroBackground {
             List {
                 if logs.isEmpty {
-                    Text("history_no_notifications")
-                        .foregroundColor(.secondary)
-                        .listRowBackground(Color.clear)
-                        .accessibilityLabel(Text("No hay notificaciones registradas"))
+                    VStack(spacing: 8) {
+                        Image(AssetName.emptyNotifications)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 200, maxHeight: 200)
+                            .accessibilityHidden(true)
+                        Text("history_no_notifications")
+                            .foregroundColor(.secondary)
+                            .accessibilityLabel(Text("No hay notificaciones registradas"))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
                 } else {
                     ForEach(logs, id: \.id) { log in
                         GlassCard {

@@ -580,3 +580,7 @@
 "sowing_expected_harvest" = "Cosecha estimada";
 "sowing_tasks_progress" = "%d de %d tareas completadas";
 "sowing_replan" = "Cambiar fecha";
+
+/* Estados vacíos (assets) */
+"explore_no_results" = "Ningún cultivo coincide con tu búsqueda";
+"tasks_list_empty" = "Aún no tienes tareas aquí";

@@ -10,20 +10,19 @@ struct IntroView: View {
         } else {
             NavigationStack {
                 ZStack {
-                    // 🌿 Fondo degradante verde
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color(hex: "A8E063"), // verde claro
-                            Color(hex: "56AB2F")  // verde oscuro
-                        ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .ignoresSafeArea()
+                    // 🌿 Fondo de bienvenida
+                    AssetBackground(AssetName.welcomeBackground)
                     
                     VStack(spacing: 24) {
                         Spacer()
-                        
+
+                        Image(AssetName.logo)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 140, height: 140)
+                            .shadow(radius: 6)
+                            .accessibilityHidden(true)
+
                         // Título y subtítulo localizados
                         Text(LocalizedStringKey("intro_title"))
                             .font(.largeTitle)

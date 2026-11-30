@@ -17,4 +17,4 @@ Para no duplicar archivos idénticos, estas reducciones se omiten y se reutiliza
 - `Icon-60@2x.png` (120 px) = `Icon-40@3x.png`
 - `Icon-1024.png` = `AppIcon/AppIcon-1024.png`
 
-Pendiente para el hilo de integración: los PNG antiguos de `Assets.xcassets` (icono `loguitoOficial*.png` y los 10 cultivos) siguen ahí y se reemplazan por estos, actualizando sus `Contents.json`.
+Integración (hecha): los assets ya están en `CosechiOs/Assets.xcassets` (icono con 3 variantes, 10 cultivos + `crop_placeholder`, `logo_cosechios`, `logo_cosechios_wordmark`, `welcome_background`, `launch_background` con variante oscura, 5 `tab_*` template y 6 `empty_*`). Los nombres usados en código viven en `CosechiOs/AppAssets.swift` y `scripts/check_assets.py` (corre en CI) comprueba que existan. Las reducciones de `AppIcon/sizes/` no se usan: el icono iOS es de tamaño único (1024).

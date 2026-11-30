@@ -40,10 +40,10 @@ struct MyCropsView: View {
                 if userCollections.isEmpty {
                     // Mensaje vacío estilizado
                     VStack(spacing: 12) {
-                        Image(systemName: "leaf.circle.fill")
-                            .font(.system(size: 48))
-                            .foregroundStyle(.green, .white)
-                            .shadow(color: .green.opacity(0.5), radius: 6, x: 0, y: 4)
+                        Image(AssetName.emptyMyCrops)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 220, maxHeight: 220)
                             .accessibilityHidden(true) // 👈 evita lectura doble
 
                         Text(LocalizationHelper.shared.localized("mycrops_empty"))
@@ -61,7 +61,7 @@ struct MyCropsView: View {
                                     NavigationLink(destination: CropDetailView(crop: crop)) {
                                         HStack(spacing: 16) {
                                             // 🌱 Icono dinámico
-                                            Image(crop.imageName ?? "leaf.fill")
+                                            Image(AssetName.cropImage(crop.imageName))
                                                 .resizable()
                                                 .scaledToFit()
                                                 .frame(width: 60, height: 60)

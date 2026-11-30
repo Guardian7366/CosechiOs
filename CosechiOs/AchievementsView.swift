@@ -114,9 +114,17 @@ struct AchievementsView: View {
                     .shadow(color: .black.opacity(0.7), radius: 3, x: 0, y: 1)
 
                 if badges.isEmpty {
-                    Text(LocalizedStringKey("achievements_no_badges"))
-                        .aeroTextSecondary(theme)
-                        .accessibilityLabel(Text("achievements_no_badges"))
+                    VStack(spacing: 8) {
+                        Image(AssetName.emptyAchievements)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 140, maxHeight: 140)
+                            .accessibilityHidden(true)
+                        Text(LocalizedStringKey("achievements_no_badges"))
+                            .aeroTextSecondary(theme)
+                            .accessibilityLabel(Text("achievements_no_badges"))
+                    }
+                    .frame(maxWidth: .infinity)
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 14) {
                         ForEach(badges, id: \.self) { id in

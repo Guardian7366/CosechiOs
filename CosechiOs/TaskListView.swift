@@ -41,6 +41,21 @@ struct TaskListView: View {
 
                 // 🔹 Lista de tareas
                 List {
+                    if filteredTasks.isEmpty {
+                        VStack(spacing: 8) {
+                            Image(AssetName.emptyTasks)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 200, maxHeight: 200)
+                                .accessibilityHidden(true)
+                            Text("tasks_list_empty")
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                    }
+
                     // HOY
                     let todayTasks = filteredTasks.filter {
                         $0.dueDate != nil && Calendar.current.isDateInToday($0.dueDate!)

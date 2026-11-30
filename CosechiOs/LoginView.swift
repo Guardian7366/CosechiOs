@@ -12,17 +12,8 @@ struct LoginView: View {
 
     var body: some View {
         ZStack {
-            // 🌈 Fondo Frutiger Aero degradante
-            LinearGradient(
-                gradient: Gradient(colors: [
-                    Color(hex: "FF9A9E"),
-                    Color(hex: "FAD0C4"),
-                    Color(hex: "FBC2EB")
-                ]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            // 🌈 Fondo de bienvenida
+            AssetBackground(AssetName.welcomeBackground)
 
             // ✨ Círculos difusos
             ZStack {

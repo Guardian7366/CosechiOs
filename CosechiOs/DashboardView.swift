@@ -315,13 +315,12 @@ struct DashboardView: View {
                                             .clipped()
                                             .cornerRadius(8)
                                     } else {
-                                        ZStack {
-                                            Color.green.opacity(0.18)
-                                            Image(systemName: "leaf.fill")
-                                                .font(.largeTitle).foregroundColor(.white)
-                                        }
-                                        .frame(width: 140, height: 80)
-                                        .cornerRadius(8)
+                                        Image(AssetName.cropPlaceholder)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: 140, height: 80)
+                                            .cornerRadius(8)
+                                            .accessibilityHidden(true)
                                     }
 
                                     Text(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default"))
@@ -552,14 +551,12 @@ struct DashboardView: View {
                     .clipped()
                     .cornerRadius(8)
             } else {
-                ZStack {
-                    Color(.systemGray5)
-                    Image(systemName: "leaf.fill")
-                        .font(.largeTitle)
-                        .foregroundColor(.white)
-                }
-                .frame(width: 140, height: 90)
-                .cornerRadius(8)
+                Image(AssetName.cropPlaceholder)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 140, height: 90)
+                    .cornerRadius(8)
+                    .accessibilityHidden(true)
             }
 
             // Localización para nombre y categoría
