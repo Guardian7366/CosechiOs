@@ -59,18 +59,14 @@ struct RecommendedCropsView: View {
     // MARK: - Actions
 
     private func loadRecommendations() {
+        // viewContext solo debe usarse en el hilo principal.
         isLoading = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            let recs = RecommendationHelper.recommendCrops(
-                context: viewContext,
-                forUserID: appState.currentUserID,
-                maxResults: 12
-            )
-            DispatchQueue.main.async {
-                self.recommendations = recs
-                self.isLoading = false
-            }
-        }
+        recommendations = RecommendationHelper.recommendCrops(
+            context: viewContext,
+            forUserID: appState.currentUserID,
+            maxResults: 12
+        )
+        isLoading = false
     }
 
     private func addCrop(_ crop: Crop) {
