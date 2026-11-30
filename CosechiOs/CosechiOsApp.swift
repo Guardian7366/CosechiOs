@@ -48,6 +48,8 @@ struct CosechiOsApp: App {
                 .environmentObject(appState)   // inyecta appState
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .environment(\.locale, Locale(identifier: appState.appLanguage))
+                // Claro/oscuro: nil sigue al sistema; "Light"/"Dark" lo fuerza (Perfil > Tema).
+                .preferredColorScheme(theme.preferredColorScheme)
         }
     }
 
