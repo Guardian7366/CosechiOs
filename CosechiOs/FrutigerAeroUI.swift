@@ -7,90 +7,52 @@ import SwiftUI
 // MARK: - Theme manager (soft / neon)
 public enum AeroVariant { case soft, neon }
 
+/// Tema de la app. Los colores salen de `AeroPalette` (dinámicos claro/oscuro), así que
+/// ya no dependen de `UITraitCollection.current` ni se quedan desfasados al cambiar el modo.
+/// `mode` solo decide si se fuerza claro/oscuro (`preferredColorScheme`) o se sigue al sistema.
 public final class AeroTheme: ObservableObject {
+    static let modeDefaultsKey = "aeroThemeMode"
+
     @Published public var variant: AeroVariant = .soft
-    @Published public var mode: String = "Auto" // "Auto", "Light", "Dark"
 
-    public init(variant: AeroVariant = .soft, mode: String = "Auto") {
+    /// "Auto", "Light" o "Dark". Se recuerda entre ejecuciones.
+    @Published public var mode: String {
+        didSet {
+            // Un valor desconocido cuenta como "Auto". (Asignar dentro de didSet no lo re-dispara.)
+            let normalized = AeroAppearance(storedValue: mode).rawValue
+            if normalized != mode { mode = normalized }
+            defaults.set(normalized, forKey: Self.modeDefaultsKey)
+        }
+    }
+
+    private let defaults: UserDefaults
+
+    /// - Parameter mode: si es `nil` se usa el modo guardado (o "Auto").
+    public init(variant: AeroVariant = .soft, mode: String? = nil, defaults: UserDefaults = .standard) {
         self.variant = variant
-        self.mode = mode
+        self.defaults = defaults
+        self.mode = AeroAppearance(storedValue: mode ?? defaults.string(forKey: Self.modeDefaultsKey)).rawValue
     }
 
-    // Detecta esquema actual (si está en Auto)
-    private var resolvedColorScheme: ColorScheme {
-        if mode == "Light" { return .light }
-        if mode == "Dark" { return .dark }
-        return UITraitCollection.current.userInterfaceStyle == .dark ? .dark : .light
+    /// Esquema a forzar en la raíz de la app; `nil` = seguir al sistema.
+    public var preferredColorScheme: ColorScheme? {
+        AeroAppearance(storedValue: mode).colorScheme
     }
 
-    // Colores principales adaptados
-    public var primaryStart: Color {
-        if resolvedColorScheme == .dark {
-            return Color(hex: "005577") // azul profundo nocturno
-        } else {
-            return variant == .soft ? Color(hex: "00A8FF") : Color(hex: "00D4FF")
-        }
-    }
+    // Colores principales (dinámicos)
+    public var primaryStart: Color { AeroPalette.blueStart }
+    public var primaryEnd: Color { AeroPalette.blueEnd }
+    public var accent: Color { AeroPalette.mint }
+    public var mint: Color { AeroPalette.mint }
 
-    public var primaryEnd: Color {
-        if resolvedColorScheme == .dark {
-            return Color(hex: "001F33") // azul casi negro
-        } else {
-            return variant == .soft ? Color(hex: "00D4FF") : Color(hex: "00F0FF")
-        }
-    }
+    // Fondo general de pantalla
+    public var bgGradient: LinearGradient { AeroPalette.backgroundGradient }
+    public var strongBgGradient: LinearGradient { AeroPalette.brandGradient }
 
-    public var accent: Color {
-        if resolvedColorScheme == .dark {
-            return Color(hex: "00B86B") // verde tenue nocturno
-        } else {
-            return variant == .soft ? Color(hex: "00C37A") : Color(hex: "00E08A")
-        }
-    }
-
-    public var mint: Color { Color(hex: "00C37A") }
-
-    // Fondo "fondo fondo" — agradable y no intrusivo
-    public var bgGradient: LinearGradient {
-        if resolvedColorScheme == .dark {
-            return LinearGradient(
-                gradient: Gradient(colors: [
-                    Color.black.opacity(0.95),           // base
-                    Color(hex: "0A2239").opacity(0.92), // azul noche
-                    Color(hex: "000814").opacity(0.95)  // casi negro
-                ]), startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-        } else {
-            return LinearGradient(
-                gradient: Gradient(colors: [
-                    Color(hex: "A1C4FD").opacity(0.95), // azul suave
-                    Color(hex: "C2E9FB").opacity(0.92), // celeste
-                    Color.white.opacity(0.92)
-                ]), startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-        }
-    }
-
-    public var strongBgGradient: LinearGradient {
-        LinearGradient(
-            gradient: Gradient(colors: [primaryStart, primaryEnd]),
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    // ✅ Colores dinámicos para texto
-    public var textPrimary: Color {
-        resolvedColorScheme == .dark ? Color.white : Color.black
-    }
-
-    public var textSecondary: Color {
-        resolvedColorScheme == .dark ? Color.white.opacity(0.7) : Color.black.opacity(0.7)
-    }
-
-    public var textInverse: Color {
-        resolvedColorScheme == .dark ? Color.black : Color.white
-    }
+    // Colores dinámicos para texto
+    public var textPrimary: Color { AeroPalette.textPrimary }
+    public var textSecondary: Color { AeroPalette.textSecondary }
+    public var textInverse: Color { AeroPalette.textInverse }
 }
 
 // MARK: - Color hex initializer
@@ -158,64 +120,75 @@ public extension View {
 
 // MARK: - GlassCard: reusable card with glass effect
 public struct GlassCard<Content: View>: View {
-    @EnvironmentObject var theme: AeroTheme
     let content: Content
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: AeroMetrics.cardRadius, style: .continuous)
         ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            shape
                 .fill(.ultraThinMaterial)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(theme.strongBgGradient.opacity(0.045))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
-                        .blendMode(.overlay)
-                )
+                .background(shape.fill(AeroPalette.cardTint))
+                .overlay(shape.stroke(AeroPalette.cardStroke, lineWidth: 1))
 
             content
                 .padding()
         }
-        .cornerRadius(14)
-        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 4)
+        .clipShape(shape)
+        .shadow(color: AeroPalette.cardShadow, radius: 8, x: 0, y: 4)
     }
 }
 
 // MARK: - Button style for Aero look
+/// Estilo de botón único de la app. `AeroButtonStyle(filled: false)` sigue funcionando.
 public struct AeroButtonStyle: ButtonStyle {
-    @EnvironmentObject var theme: AeroTheme
-    var filled: Bool = true
+    public enum Kind { case primary, secondary, destructive }
+
+    var kind: Kind
+
+    public init(filled: Bool = true) { self.kind = filled ? .primary : .secondary }
+    public init(kind: Kind) { self.kind = kind }
 
     public func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AeroMetrics.controlRadius, style: .continuous)
         configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .padding(.vertical, 10)
-            .padding(.horizontal, 14)
+            .font(AeroFont.button)
+            .padding(.vertical, AeroMetrics.buttonVerticalPadding)
+            .padding(.horizontal, AeroMetrics.buttonHorizontalPadding)
             .frame(maxWidth: .infinity)
-            .background {
-                if filled {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [theme.primaryStart, theme.primaryEnd]),
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                } else {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.white.opacity(0.06))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.06)))
-                }
-            }
-            .foregroundColor(filled ? Color.white : theme.primaryStart)
+            .background { fill(for: shape) }
+            .foregroundColor(foreground)
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
-            .shadow(color: filled ? theme.primaryStart.opacity(0.16) : Color.black.opacity(0.02),
+            .opacity(configuration.isPressed ? 0.92 : 1.0)
+            .shadow(color: kind == .secondary ? .clear : AeroPalette.cardShadow,
                     radius: configuration.isPressed ? 2 : 6, x: 0, y: 4)
     }
+
+    @ViewBuilder
+    private func fill(for shape: RoundedRectangle) -> some View {
+        switch kind {
+        case .primary:
+            shape.fill(AeroPalette.buttonGradient)
+        case .destructive:
+            shape.fill(AeroPalette.danger)
+        case .secondary:
+            shape.fill(AeroPalette.fieldFill)
+                .overlay(shape.stroke(AeroPalette.fieldStroke, lineWidth: 1))
+        }
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .primary, .destructive: return .white
+        case .secondary: return AeroPalette.textAccent
+        }
+    }
+}
+
+public extension ButtonStyle where Self == AeroButtonStyle {
+    static var aeroPrimary: AeroButtonStyle { AeroButtonStyle(kind: .primary) }
+    static var aeroSecondary: AeroButtonStyle { AeroButtonStyle(kind: .secondary) }
+    static var aeroDestructive: AeroButtonStyle { AeroButtonStyle(kind: .destructive) }
 }
 
 // MARK: - Icon helper
@@ -265,31 +238,18 @@ public struct AeroHeader: View {
     }
 }
 
-// MARK: - AeroTextField: estilo para campos de texto
+// MARK: - AeroTextField: estilo para campos de texto (se adapta a claro/oscuro)
 public struct AeroTextField: ViewModifier {
     public func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AeroMetrics.controlRadius, style: .continuous)
         content
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.white.opacity(0.15))
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(
-                                LinearGradient(
-                                    gradient: Gradient(colors: [
-                                        Color.white.opacity(0.4),
-                                        Color.clear
-                                    ]),
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1
-                            )
-                    )
-            )
-            .foregroundColor(.white)
-            .shadow(color: .black.opacity(0.15), radius: 5, x: 0, y: 2)
+            .font(AeroFont.body)
+            .padding(AeroMetrics.fieldPadding)
+            .background(shape.fill(AeroPalette.fieldFill))
+            .overlay(shape.stroke(AeroPalette.fieldStroke, lineWidth: 1))
+            .foregroundColor(AeroPalette.textPrimary)
+            .tint(AeroPalette.textAccent)
+            .shadow(color: AeroPalette.cardShadow.opacity(0.5), radius: 4, x: 0, y: 2)
     }
 }
 
