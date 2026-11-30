@@ -71,8 +71,8 @@ struct TaskCalendarView: View {
                     Image(systemName: "plus")
                         .aeroTextPrimary(theme)
                         .aeroIcon(size: 20)
-                        .accessibilityLabel(NSLocalizedString("task_add", comment: ""))
-                        .accessibilityHint(NSLocalizedString("task_add_hint", comment: ""))
+                        .accessibilityLabel(LocalizationHelper.shared.localized("task_add"))
+                        .accessibilityHint(LocalizationHelper.shared.localized("task_add_hint"))
                 }
             }
         }
@@ -119,15 +119,15 @@ struct TaskCalendarView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(task.status == "completed"
-                                    ? NSLocalizedString("task_mark_incomplete", comment: "")
-                                    : NSLocalizedString("task_mark_complete", comment: ""))
-                .accessibilityHint(NSLocalizedString("task_toggle_hint", comment: ""))
+                                    ? LocalizationHelper.shared.localized("task_mark_incomplete")
+                                    : LocalizationHelper.shared.localized("task_mark_complete"))
+                .accessibilityHint(LocalizationHelper.shared.localized("task_toggle_hint"))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(task.title ?? NSLocalizedString("task_no_title", comment: ""))
+                    Text(task.title ?? LocalizationHelper.shared.localized("task_no_title"))
                         .strikethrough(task.status == "completed")
                         .aeroTextPrimary(theme)
-                        .accessibilityLabel(task.title ?? NSLocalizedString("task_no_title", comment: ""))
+                        .accessibilityLabel(task.title ?? LocalizationHelper.shared.localized("task_no_title"))
                     if let details = task.details, !details.isEmpty {
                         Text(details)
                             .font(.caption)
@@ -146,15 +146,15 @@ struct TaskCalendarView: View {
                         .aeroIcon(size: 18)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(NSLocalizedString("task_edit", comment: ""))
-                .accessibilityHint(NSLocalizedString("task_edit_hint", comment: ""))
+                .accessibilityLabel(LocalizationHelper.shared.localized("task_edit"))
+                .accessibilityHint(LocalizationHelper.shared.localized("task_edit_hint"))
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityValue(task.status == "completed"
-                            ? NSLocalizedString("task_status_completed", comment: "")
-                            : NSLocalizedString("task_status_pending", comment: ""))
+                            ? LocalizationHelper.shared.localized("task_status_completed")
+                            : LocalizationHelper.shared.localized("task_status_pending"))
     }
 
     // MARK: - Delete

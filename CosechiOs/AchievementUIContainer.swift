@@ -42,14 +42,14 @@ struct AchievementUIContainer<Content: View>: View {
 
             if leveledUp {
                 triggerConfetti()
-                bannerMessage = NSLocalizedString("level_up_message", comment: "")
+                bannerMessage = LocalizationHelper.shared.localized("level_up_message")
                 dismissBannerAfterDelay()
             }
 
             if let badge = newBadges.first {
                 let def = AchievementManager.badgeDefinitions[badge]
                 let title = def?.titleKey ?? "badge_unlocked"
-                bannerMessage = NSLocalizedString(title, comment: "")
+                bannerMessage = LocalizationHelper.shared.localized(title)
                 dismissBannerAfterDelay()
             }
         }

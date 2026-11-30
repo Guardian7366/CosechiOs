@@ -33,19 +33,19 @@ struct AchievementsSummaryView: View {
                     Text("\(level)")
                         .font(.headline)
                         .foregroundColor(.white)
-                        .accessibilityLabel(Text("Level \(level)"))
+                        .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_level_label"), level)))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(xp) XP")
                         .font(.subheadline)
                         .foregroundColor(theme.accent)
-                        .accessibilityLabel(Text("\(xp) experience points"))
+                        .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("a11y_xp"), xp)))
 
-                    Text(String(format: NSLocalizedString("achievements_badges_count", comment: ""), badgesCount))
+                    Text(String(format: LocalizationHelper.shared.localized("achievements_badges_count"), badgesCount))
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .accessibilityLabel(Text("\(badgesCount) badges earned"))
+                        .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_badges_count"), badgesCount)))
                 }
                 Spacer()
             }

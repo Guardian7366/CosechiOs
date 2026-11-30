@@ -23,9 +23,7 @@
 "login_navtitle" = "Acceso";
 
 // MARK: - MainMenuView
-"dashboard_title" = "Panel de control";
 "menu_my_crops" = "Mis cultivos";
-"menu_explore" = "Explorar cultivos";
 "menu_tasks" = "Calendario de tareas";
 "menu_all_tasks" = "Todas las tareas";
 "menu_profile" = "Perfil";
@@ -38,20 +36,9 @@
 "recommendations_reason_difficulty" = "Nivel de dificultad adecuado: %@.";
 "recommendations_reason_difficulty_default" = "intermedio";
 
-"season_spring" = "Primavera";
-"season_summer" = "Verano";
-"season_autumn" = "Otoño";
-"season_winter" = "Invierno";
 
 // MARK: - RecommendedCropsView
-"recommendations_title" = "Cultivos recomendados";
 "recommendations_subtitle" = "Basados en temporada, dificultad y tu experiencia";
-"recommendations_no_results" = "No se encontraron recomendaciones.";
-"recommendations_add" = "Añadir";
-"recommendations_error_not_logged" = "Debes iniciar sesión para añadir cultivos.";
-"recommendations_added" = "Cultivo añadido a tu colección.";
-"recommendations_in_collection" = "Este cultivo ya está en tu colección.";
-"crop_default" = "Cultivo";
 
 // MARK: - UserProfileView
 "profile_title" = "Perfil";
@@ -89,10 +76,6 @@
 "profile_source_unavailable" = "Fuente no disponible.";
 
 "alert_title" = "Aviso";
-"ok" = "Aceptar";
-"cancel" = "Cancelar";
-"delete" = "Eliminar";
-"save" = "Guardar";
 
 "history_no_notifications" = "No hay notificaciones registradas.";
 "history_title" = "Historial de notificaciones";
@@ -114,12 +97,9 @@
 "task_delete_title" = "Eliminar tarea";
 "task_delete_message" = "¿Seguro que deseas eliminar esta tarea?";
 
-"task_no_title" = "Sin título";
-"task_due_prefix" = "⏰";
 "task_crop_prefix" = "Cultivo:";
 
 "delete" = "Eliminar";
-"cancel" = "Cancelar";
 
 // (reutilizado)
 "task_no_title" = "Sin título";
@@ -154,52 +134,32 @@
 "statistics_summary_completed_pct" = "% Completadas";
 "statistics_summary_my_crops" = "Mis cultivos";
 
-"crop_default" = "Cultivo";
 "mycrops_empty" = "No tienes cultivos añadidos todavía";
 
-"crop_tomato_name" = "Tomate";
 "crop_tomato_desc" = "Planta de frutos rojos, jugosos y versátiles en la cocina.";
 
-"crop_lettuce_name" = "Lechuga";
 "crop_lettuce_desc" = "Hortaliza de hojas tiernas y frescas, ideal para ensaladas.";
 
-"crop_basil_name" = "Albahaca";
 "crop_basil_desc" = "Hierba aromática de sabor fresco, usada en salsas y aderezos.";
 
 "crop_strawberry_name" = "Fresa";
 "crop_strawberry_desc" = "Fruto rojo, dulce y pequeño, muy apreciado en postres.";
 
-"crop_cucumber_name" = "Pepino";
 "crop_cucumber_desc" = "Hortaliza refrescante, rica en agua, perfecta para ensaladas.";
 
-"crop_pepper_name" = "Pimiento";
 "crop_pepper_desc" = "Hortaliza de frutos carnosos y coloridos, ideal para ensaladas y guisos.";
 
-"crop_carrot_name" = "Zanahoria";
 "crop_carrot_desc" = "Raíz comestible rica en betacarotenos, fácil de cultivar en suelos sueltos.";
 
-"crop_onion_name" = "Cebolla";
 "crop_onion_desc" = "Bulbo aromático básico en la cocina, resistente al frío.";
 
 "crop_watermelon_name" = "Sandía";
 "crop_watermelon_desc" = "Fruto grande, dulce y jugoso, ideal en climas cálidos.";
 
-"crop_corn_name" = "Maíz";
 "crop_corn_desc" = "Cereal de granos nutritivos, base de muchos alimentos.";
 
-"category_vegetable" = "Hortaliza";
-"category_herb" = "Hierba";
-"category_fruit" = "Fruta";
 
-"crop_difficulty_very_easy" = "Muy fácil";
-"crop_difficulty_easy" = "Fácil";
-"crop_difficulty_medium" = "Media";
-"crop_difficulty_hard" = "Difícil";
 
-"season_spring" = "Primavera";
-"season_summer" = "Verano";
-"season_autumn" = "Otoño";
-"season_winter" = "Invierno";
 
 "month_april" = "Abril";
 "month_may" = "Mayo";
@@ -311,7 +271,6 @@
 "filter_fruit" = "Frutas";
 "filter_category" = "Categoría";
 
-"crop_no_name" = "Cultivo sin nombre";
 
 "menu_explore" = "Explorar";
 "search_crops" = "Buscar cultivos";
@@ -520,3 +479,59 @@
 "new_progress" = "Nueva historia";
 "error_username_taken" = "Ese nombre de usuario ya está en uso. Elige otro.";
 "error_empty_field" = "Completa todos los campos.";
+
+/* Added: missing keys */
+"crop_collection_hint" = "Agrega o quita este cultivo de tu colección";
+"crop_image_placeholder" = "Imagen de cultivo no disponible";
+"crop_open_detail" = "Abrir detalle del cultivo";
+"crop_progress_has_note" = "Incluye una nota";
+"crop_reminder_watering" = "Es hora de regar tu cultivo";
+"crop_reminder_fertilize" = "Es hora de fertilizar tu cultivo";
+"crop_reminder_harvest" = "Tu cultivo está listo para cosechar";
+"crop_reminder_generic" = "Tienes un recordatorio de cultivo";
+"crop_season_tip" = "%@ es un buen cultivo para esta temporada";
+"filter_change_category" = "Cambia el filtro de categoría de cultivos";
+"loading" = "Cargando";
+"profile_anonymous" = "Anónimo";
+"progress_log_entry" = "Registro de progreso";
+"recommendations_add_hint" = "Agrega este cultivo a tu colección";
+"recommendations_score_hint" = "Puntuación de recomendación de este cultivo";
+"search_crops_hint" = "Escribe para buscar cultivos";
+"step_completed" = "Paso completado";
+"step_pending" = "Paso pendiente";
+"step_toggle_hint" = "Cambia si este paso está completado";
+"task_add" = "Agregar tarea";
+"task_add_hint" = "Abre el formulario para crear una tarea";
+"task_edit" = "Editar tarea";
+"task_edit_hint" = "Abre el editor de la tarea";
+"task_mark_complete" = "Marcar como completada";
+"task_mark_incomplete" = "Marcar como pendiente";
+"task_mark_completed" = "Completada";
+"task_mark_pending" = "Pendiente";
+"task_reminder_body" = "Tienes una tarea por hacer";
+"task_status_completed" = "Tarea completada";
+"task_status_pending" = "Tarea pendiente";
+"task_summary_hint" = "Resumen de tareas pendientes y completadas";
+"task_toggle_hint" = "Alterna la tarea entre completada y pendiente";
+"error_message" = "Mensaje de error";
+"image_picker" = "Selector de imágenes";
+"toggle_password_visibility" = "Mostrar u ocultar contraseña";
+"toggle_confirm_password_visibility" = "Mostrar u ocultar confirmación de contraseña";
+"achievements_level_label" = "Nivel %d";
+"task_filter_hint" = "Selecciona un filtro de tareas";
+"task_delete_hint" = "Muestra una alerta para confirmar la eliminación";
+"task_delete_label" = "Eliminar tarea";
+"progress_note_placeholder" = "Escribe aquí tu nota...";
+"progress_photo_selected" = "Foto seleccionada para el progreso";
+"profile_save_hint" = "Guarda los cambios del perfil";
+"profile_username_hint" = "Introduce tu nombre de usuario";
+"achievements_percent_complete" = "%d por ciento completado";
+"cancel_hint" = "Cancela y cierra sin guardar";
+"a11y_cancel_image_edit" = "Cancelar edición de imagen";
+"a11y_enter_email" = "Introduce tu correo electrónico";
+"a11y_enter_password" = "Introduce tu contraseña";
+"a11y_processing_login" = "Procesando inicio de sesión";
+"a11y_login_hint" = "Inicia sesión con los datos ingresados";
+"a11y_reenter_password" = "Vuelve a escribir tu contraseña";
+"a11y_processing_register" = "Procesando tu registro";
+"a11y_xp" = "%d puntos de experiencia";

@@ -59,12 +59,12 @@ struct AchievementsView: View {
                     .font(.system(size: 46, weight: .bold))
                     .aeroTextPrimary(theme)
                     .shadow(color: .green.opacity(0.5), radius: 3, x: 0, y: 1)
-                    .accessibilityLabel(Text("Level \(level)"))
+                    .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_level_label"), level)))
 
                 Text("\(xp) XP")
                     .font(.subheadline)
                     .foregroundColor(theme.accent)
-                    .accessibilityLabel(Text("\(xp) experience points"))
+                    .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("a11y_xp"), xp)))
             }
             .frame(maxWidth: .infinity)
         }
@@ -86,14 +86,14 @@ struct AchievementsView: View {
                     .frame(height: 14)
                     .tint(theme.mint)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .accessibilityValue(Text("\(Int(progress * 100)) percent complete"))
+                    .accessibilityValue(Text(String(format: LocalizationHelper.shared.localized("achievements_percent_complete"), Int(progress * 100))))
 
                 HStack {
-                    Text(String(format: NSLocalizedString("achievements_progress_pct", comment: ""), Int(progress * 100)))
+                    Text(String(format: LocalizationHelper.shared.localized("achievements_progress_pct"), Int(progress * 100)))
                         .font(.caption)
                         .aeroTextSecondary(theme)
                     Spacer()
-                    Text(String(format: NSLocalizedString("achievements_level_next", comment: ""), level + 1))
+                    Text(String(format: LocalizationHelper.shared.localized("achievements_level_next"), level + 1))
                         .font(.caption)
                         .aeroTextSecondary(theme)
                 }
@@ -116,7 +116,7 @@ struct AchievementsView: View {
                 if badges.isEmpty {
                     Text(LocalizedStringKey("achievements_no_badges"))
                         .aeroTextSecondary(theme)
-                        .accessibilityLabel(Text("No badges earned yet"))
+                        .accessibilityLabel(Text("achievements_no_badges"))
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 14) {
                         ForEach(badges, id: \.self) { id in

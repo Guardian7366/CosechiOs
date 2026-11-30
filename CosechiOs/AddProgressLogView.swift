@@ -31,7 +31,7 @@ struct AddProgressLogView: View {
 
                                 ZStack(alignment: .topLeading) {
                                     if note.isEmpty {
-                                        Text("Escribe aquí tu nota...")
+                                        Text("progress_note_placeholder")
                                             .foregroundColor(.white.opacity(0.4))
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 14)
@@ -82,7 +82,7 @@ struct AddProgressLogView: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(height: 200)
-                                            .accessibilityLabel("Foto seleccionada para el progreso")
+                                            .accessibilityLabel(Text("progress_photo_selected"))
 
                                         Button("remove_photo") { image = nil }
                                             .foregroundColor(.red)
@@ -106,7 +106,7 @@ struct AddProgressLogView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("cancel") { dismiss() }
                         .accessibilityLabel("cancel")
-                        .accessibilityHint("Cancela y cierra el formulario sin guardar")
+                        .accessibilityHint(Text("cancel_hint"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("save") {

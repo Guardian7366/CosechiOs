@@ -65,7 +65,7 @@ struct RegisterView: View {
                 TextField("register_username", text: $username)
                     .aeroTextField()
                     .accessibilityLabel("register_username")
-                    .accessibilityHint("Introduce tu nombre de usuario")
+                    .accessibilityHint(Text("profile_username_hint"))
 
                 // Email
                 TextField("register_email", text: $email)
@@ -74,7 +74,7 @@ struct RegisterView: View {
                     .disableAutocorrection(true)
                     .aeroTextField()
                     .accessibilityLabel("register_email")
-                    .accessibilityHint("Introduce tu correo electrónico")
+                    .accessibilityHint(Text("a11y_enter_email"))
 
                 // Contraseña
                 HStack {
@@ -85,13 +85,13 @@ struct RegisterView: View {
                             .disableAutocorrection(true)
                             .aeroTextField()
                             .accessibilityLabel("register_password")
-                            .accessibilityHint("Introduce tu contraseña")
+                            .accessibilityHint(Text("a11y_enter_password"))
                     } else {
                         SecureField("register_password", text: $password)
                             .textContentType(.oneTimeCode)
                             .aeroTextField()
                             .accessibilityLabel("register_password")
-                            .accessibilityHint("Introduce tu contraseña")
+                            .accessibilityHint(Text("a11y_enter_password"))
                     }
 
                     Button { showPassword.toggle() } label: {
@@ -99,7 +99,7 @@ struct RegisterView: View {
                             .foregroundColor(.white.opacity(0.7))
                     }
                     .accessibilityLabel("toggle_password_visibility")
-                    .accessibilityHint("Muestra u oculta la contraseña")
+                    .accessibilityHint(Text("toggle_password_visibility"))
                 }
 
                 // Confirmar contraseña
@@ -111,13 +111,13 @@ struct RegisterView: View {
                             .disableAutocorrection(true)
                             .aeroTextField()
                             .accessibilityLabel("register_confirm_password")
-                            .accessibilityHint("Vuelve a escribir tu contraseña")
+                            .accessibilityHint(Text("a11y_reenter_password"))
                     } else {
                         SecureField("register_confirm_password", text: $confirmPassword)
                             .textContentType(.oneTimeCode)
                             .aeroTextField()
                             .accessibilityLabel("register_confirm_password")
-                            .accessibilityHint("Vuelve a escribir tu contraseña")
+                            .accessibilityHint(Text("a11y_reenter_password"))
                     }
 
                     Button { showConfirmPassword.toggle() } label: {
@@ -125,7 +125,7 @@ struct RegisterView: View {
                             .foregroundColor(.white.opacity(0.7))
                     }
                     .accessibilityLabel("toggle_confirm_password_visibility")
-                    .accessibilityHint("Muestra u oculta la confirmación de la contraseña")
+                    .accessibilityHint(Text("toggle_confirm_password_visibility"))
                 }
 
                 // Errores
@@ -145,7 +145,7 @@ struct RegisterView: View {
                         ProgressView()
                             .tint(.white)
                             .accessibilityLabel("loading")
-                            .accessibilityHint("Procesando tu registro")
+                            .accessibilityHint(Text("a11y_processing_register"))
                     } else {
                         Text("register_button")
                             .frame(maxWidth: .infinity)
@@ -180,7 +180,7 @@ struct RegisterView: View {
     // MARK: - Lógica de registro
     private func register() async {
         guard password == confirmPassword else {
-            errorMessage = NSLocalizedString("error_password_mismatch", comment: "")
+            errorMessage = LocalizationHelper.shared.localized("error_password_mismatch")
             return
         }
 

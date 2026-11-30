@@ -660,7 +660,7 @@ struct DashboardView: View {
 
     private func addCropToCollection(_ crop: Crop) {
         guard let uid = appState.currentUserID else {
-            recMessage = NSLocalizedString("recommendations_error_not_logged", comment: "")
+            recMessage = LocalizationHelper.shared.localized("recommendations_error_not_logged")
             return
         }
         do {
@@ -670,12 +670,12 @@ struct DashboardView: View {
                 context: viewContext
             )
             if added {
-                recMessage = NSLocalizedString("recommendations_added", comment: "")
+                recMessage = LocalizationHelper.shared.localized("recommendations_added")
                 if let id = crop.cropID { RecommendationAnalytics.logAccepted(cropID: id) }
                 // --- Otorgar XP por aceptar recomendación
                 AchievementManager.award(action: .acceptRecommendation, to: uid, context: viewContext)
             } else {
-                recMessage = NSLocalizedString("recommendations_in_collection", comment: "")
+                recMessage = LocalizationHelper.shared.localized("recommendations_in_collection")
             }
             // recarga recomendaciones y notifica otras vistas
             loadRecommendations()

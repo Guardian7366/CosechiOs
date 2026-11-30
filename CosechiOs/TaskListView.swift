@@ -37,7 +37,7 @@ struct TaskListView: View {
                 )
                 .padding(.top, 12)
                 .accessibilityLabel(Text("task_filter"))
-                .accessibilityHint(Text("Selecciona un filtro de tareas"))
+                .accessibilityHint(Text("task_filter_hint"))
 
                 // 🔹 Lista de tareas
                 List {
@@ -139,7 +139,7 @@ struct TaskListView: View {
         GlassCard {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(task.title ?? NSLocalizedString("task_no_title", comment: ""))
+                    Text(task.title ?? LocalizationHelper.shared.localized("task_no_title"))
                         .font(.headline)
                         .aeroTextPrimary(theme)
                         .strikethrough(task.status == "completed")
@@ -151,7 +151,7 @@ struct TaskListView: View {
                     }
 
                     if let crop = task.crop {
-                        Text("\(NSLocalizedString("task_crop_prefix", comment: "")) \(crop.name ?? "-")")
+                        Text("\(LocalizationHelper.shared.localized("task_crop_prefix")) \(crop.name ?? "-")")
                             .font(.caption2)
                             .aeroTextSecondary(theme)
                     }
@@ -167,13 +167,13 @@ struct TaskListView: View {
                             .aeroIcon(size: 22)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Marcar como completada"))
-                    .accessibilityHint(Text("Completa esta tarea"))
+                    .accessibilityLabel(Text("task_mark_complete"))
+                    .accessibilityHint(Text("task_toggle_hint"))
                 } else {
                     Image(systemName: "checkmark.circle")
                         .foregroundColor(.gray)
                         .aeroIcon(size: 22)
-                        .accessibilityLabel(Text("Tarea completada"))
+                        .accessibilityLabel(Text("task_status_completed"))
                 }
 
                 Button {
@@ -183,7 +183,7 @@ struct TaskListView: View {
                         .aeroIcon(size: 20)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Editar tarea"))
+                .accessibilityLabel(Text("task_edit"))
 
                 Button(role: .destructive) {
                     showDeleteAlertFor = ManagedObjectIDWrapper(id: task.objectID)
@@ -193,13 +193,13 @@ struct TaskListView: View {
                         .aeroIcon(size: 20)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Eliminar tarea"))
+                .accessibilityLabel(Text("task_delete_label"))
                 .accessibilityHint(Text("Muestra una alerta para confirmar eliminación"))
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(task.title ?? NSLocalizedString("task_no_title", comment: "")))
+        .accessibilityLabel(Text(task.title ?? LocalizationHelper.shared.localized("task_no_title")))
         .accessibilityValue(Text(task.status == "completed" ? "Completada" : "Pendiente"))
     }
 

@@ -68,7 +68,7 @@ struct LoadingView: View {
                             HStack {
                                 Text("\(Int(progress * 100))%")
                                     .font(.subheadline).bold()
-                                    .accessibilityLabel(Text(String(format: NSLocalizedString("progress_percent", comment: ""), Int(progress * 100))))
+                                    .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("progress_percent"), Int(progress * 100))))
 
                                 Spacer()
 

@@ -40,7 +40,7 @@ struct NotificationHelper {
         if let details = task.details, !details.isEmpty {
             content.body = details
         } else {
-            content.body = NSLocalizedString("task_reminder_body", comment: "Task reminder")
+            content.body = LocalizationHelper.shared.localized("task_reminder_body")
         }
         content.sound = .default
         content.categoryIdentifier = "task_reminder" // importante para acciones rápidas
@@ -95,16 +95,16 @@ struct NotificationHelper {
         switch type {
         case "watering":
             content.title = "💧 \(crop.name ?? "Cultivo")"
-            content.body = NSLocalizedString("crop_reminder_watering", comment: "Watering reminder")
+            content.body = LocalizationHelper.shared.localized("crop_reminder_watering")
         case "fertilize":
             content.title = "🌿 \(crop.name ?? "Cultivo")"
-            content.body = NSLocalizedString("crop_reminder_fertilize", comment: "Fertilization reminder")
+            content.body = LocalizationHelper.shared.localized("crop_reminder_fertilize")
         case "harvest":
             content.title = "🍓 \(crop.name ?? "Cultivo")"
-            content.body = NSLocalizedString("crop_reminder_harvest", comment: "Harvest reminder")
+            content.body = LocalizationHelper.shared.localized("crop_reminder_harvest")
         default:
             content.title = "🌱 \(crop.name ?? "Cultivo")"
-            content.body = NSLocalizedString("crop_reminder_generic", comment: "Crop reminder")
+            content.body = LocalizationHelper.shared.localized("crop_reminder_generic")
         }
 
         content.sound = .default
@@ -143,7 +143,7 @@ struct NotificationHelper {
 
         let content = UNMutableNotificationContent()
         content.title = "🌞 Tip de temporada"
-        content.body = String(format: NSLocalizedString("crop_season_tip", comment: ""), name)
+        content.body = String(format: LocalizationHelper.shared.localized("crop_season_tip"), name)
         content.sound = .default
         content.categoryIdentifier = "tips_category"
 

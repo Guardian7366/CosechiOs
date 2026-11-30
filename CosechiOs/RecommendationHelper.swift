@@ -111,13 +111,13 @@ public struct RecommendationHelper {
                 if matchesSeason(c, seasonKey: seasonKey) {
                     score += 50
                     let seasonDisplay = seasonDisplayNameForKey(seasonKey)
-                    reasons.append(String(format: NSLocalizedString("recommendations_reason_season", comment: ""), seasonDisplay))
+                    reasons.append(String(format: LocalizationHelper.shared.localized("recommendations_reason_season"), seasonDisplay))
                 }
 
                 if forUserID != nil {
                     if let cid = c.cropID, !cropIDsInCollection.contains(cid) {
                         score += 25
-                        reasons.append(NSLocalizedString("recommendations_reason_new", comment: ""))
+                        reasons.append(LocalizationHelper.shared.localized("recommendations_reason_new"))
                     } else {
                         score -= 8
                     }
@@ -127,7 +127,7 @@ public struct RecommendationHelper {
                 if let userLevel = userExpertiseLevel {
                     if cropLevel <= userLevel {
                         score += 20
-                        reasons.append(String(format: NSLocalizedString("recommendations_reason_difficulty", comment: ""), c.difficulty ?? NSLocalizedString("recommendations_reason_difficulty_default", comment: "")))
+                        reasons.append(String(format: LocalizationHelper.shared.localized("recommendations_reason_difficulty"), c.difficulty ?? LocalizationHelper.shared.localized("recommendations_reason_difficulty_default")))
                     } else {
                         score -= 6
                     }
@@ -181,10 +181,10 @@ public struct RecommendationHelper {
 
     private static func seasonDisplayNameForKey(_ key: String) -> String {
         switch key {
-        case "spring": return NSLocalizedString("season_spring", comment: "Spring")
-        case "summer": return NSLocalizedString("season_summer", comment: "Summer")
-        case "autumn": return NSLocalizedString("season_autumn", comment: "Autumn")
-        default: return NSLocalizedString("season_winter", comment: "Winter")
+        case "spring": return LocalizationHelper.shared.localized("season_spring")
+        case "summer": return LocalizationHelper.shared.localized("season_summer")
+        case "autumn": return LocalizationHelper.shared.localized("season_autumn")
+        default: return LocalizationHelper.shared.localized("season_winter")
         }
     }
 }

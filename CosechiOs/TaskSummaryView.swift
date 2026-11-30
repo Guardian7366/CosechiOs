@@ -32,16 +32,16 @@ struct TaskSummaryView: View {
             Text("task_summary_title")
                 .font(.headline)
                 .foregroundColor(.white)
-                .accessibilityLabel(NSLocalizedString("task_summary_title", comment: ""))
+                .accessibilityLabel(LocalizationHelper.shared.localized("task_summary_title"))
 
             HStack {
-                Text("\(NSLocalizedString("task_pending", comment: "")): \(pendingTasks)")
+                Text("\(LocalizationHelper.shared.localized("task_pending")): \(pendingTasks)")
                     .foregroundColor(theme.accent)
-                    .accessibilityLabel("\(NSLocalizedString("task_pending", comment: "")): \(pendingTasks)")
+                    .accessibilityLabel("\(LocalizationHelper.shared.localized("task_pending")): \(pendingTasks)")
                 Spacer()
-                Text("\(NSLocalizedString("task_completed", comment: "")): \(completedTasks)")
+                Text("\(LocalizationHelper.shared.localized("task_completed")): \(completedTasks)")
                     .foregroundColor(theme.mint)
-                    .accessibilityLabel("\(NSLocalizedString("task_completed", comment: "")): \(completedTasks)")
+                    .accessibilityLabel("\(LocalizationHelper.shared.localized("task_completed")): \(completedTasks)")
             }
             .font(.subheadline).bold()
         }
@@ -56,6 +56,6 @@ struct TaskSummaryView: View {
         )
         .shadow(color: Color.black.opacity(0.15), radius: 5, x: 0, y: 2)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(NSLocalizedString("task_summary_hint", comment: ""))
+        .accessibilityHint(LocalizationHelper.shared.localized("task_summary_hint"))
     }
 }

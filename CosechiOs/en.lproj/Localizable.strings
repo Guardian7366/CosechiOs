@@ -23,9 +23,7 @@
 "login_navtitle" = "Access";
 
 // MARK: - MainMenuView
-"dashboard_title" = "Dashboard";
 "menu_my_crops" = "My crops";
-"menu_explore" = "Explore crops";
 "menu_tasks" = "Task calendar";
 "menu_all_tasks" = "All tasks";
 "menu_profile" = "Profile";
@@ -38,20 +36,9 @@
 "recommendations_reason_difficulty" = "Suitable difficulty level: %@.";
 "recommendations_reason_difficulty_default" = "intermediate";
 
-"season_spring" = "Spring";
-"season_summer" = "Summer";
-"season_autumn" = "Autumn";
-"season_winter" = "Winter";
 
 // MARK: - RecommendedCropsView
-"recommendations_title" = "Recommended crops";
 "recommendations_subtitle" = "Based on season, difficulty, and your experience";
-"recommendations_no_results" = "No recommendations found.";
-"recommendations_add" = "Add";
-"recommendations_error_not_logged" = "You must log in to add crops.";
-"recommendations_added" = "Crop added to your collection.";
-"recommendations_in_collection" = "This crop is already in your collection.";
-"crop_default" = "Crop";
 
 // MARK: - UserProfileView
 "profile_title" = "Profile";
@@ -89,10 +76,6 @@
 "profile_source_unavailable" = "Source not available.";
 
 "alert_title" = "Notice";
-"ok" = "OK";
-"cancel" = "Cancel";
-"delete" = "Delete";
-"save" = "Save";
 
 "history_no_notifications" = "No notifications recorded.";
 "history_title" = "Notification history";
@@ -114,12 +97,9 @@
 "task_delete_title" = "Delete task";
 "task_delete_message" = "Are you sure you want to delete this task?";
 
-"task_no_title" = "Untitled";
-"task_due_prefix" = "⏰";
 "task_crop_prefix" = "Crop:";
 
 "delete" = "Delete";
-"cancel" = "Cancel";
 
 // (reused)
 "task_no_title" = "Untitled";
@@ -154,52 +134,32 @@
 "statistics_summary_completed_pct" = "% Completed";
 "statistics_summary_my_crops" = "My crops";
 
-"crop_default" = "Crop";
 "mycrops_empty" = "You haven’t added any crops yet";
 
-"crop_tomato_name" = "Tomato";
 "crop_tomato_desc" = "Plant with red, juicy fruits, versatile in cooking.";
 
-"crop_lettuce_name" = "Lettuce";
 "crop_lettuce_desc" = "Vegetable with tender, fresh leaves, ideal for salads.";
 
-"crop_basil_name" = "Basil";
 "crop_basil_desc" = "Aromatic herb with a fresh flavor, used in sauces and dressings.";
 
 "crop_strawberry_name" = "Strawberry";
 "crop_strawberry_desc" = "Small, sweet red fruit, highly valued in desserts.";
 
-"crop_cucumber_name" = "Cucumber";
 "crop_cucumber_desc" = "Refreshing vegetable, rich in water, perfect for salads.";
 
-"crop_pepper_name" = "Pepper";
 "crop_pepper_desc" = "Vegetable with fleshy and colorful fruits, great for salads and stews.";
 
-"crop_carrot_name" = "Carrot";
 "crop_carrot_desc" = "Edible root rich in beta-carotene, easy to grow in loose soils.";
 
-"crop_onion_name" = "Onion";
 "crop_onion_desc" = "Aromatic bulb, essential in cooking, resistant to cold.";
 
 "crop_watermelon_name" = "Watermelon";
 "crop_watermelon_desc" = "Large, sweet, and juicy fruit, ideal in warm climates.";
 
-"crop_corn_name" = "Corn";
 "crop_corn_desc" = "Nutritious grain cereal, a staple in many foods.";
 
-"category_vegetable" = "Vegetable";
-"category_herb" = "Herb";
-"category_fruit" = "Fruit";
 
-"crop_difficulty_very_easy" = "Very easy";
-"crop_difficulty_easy" = "Easy";
-"crop_difficulty_medium" = "Medium";
-"crop_difficulty_hard" = "Hard";
 
-"season_spring" = "Spring";
-"season_summer" = "Summer";
-"season_autumn" = "Autumn";
-"season_winter" = "Winter";
 
 "month_april" = "April";
 "month_may" = "May";
@@ -311,7 +271,6 @@
 "filter_fruit" = "Fruits";
 "filter_category" = "Category";
 
-"crop_no_name" = "Unnamed crop";
 
 "menu_explore" = "Explore";
 "search_crops" = "Search crops";
@@ -520,3 +479,59 @@
 "new_progress" = "New history";
 "error_username_taken" = "Username already taken. Please choose another one.";
 "error_empty_field" = "Please fill in all fields.";
+
+/* Added: missing keys */
+"crop_collection_hint" = "Adds or removes this crop from your collection";
+"crop_image_placeholder" = "Crop image placeholder";
+"crop_open_detail" = "Open crop details";
+"crop_progress_has_note" = "Includes a note";
+"crop_reminder_watering" = "Time to water your crop";
+"crop_reminder_fertilize" = "Time to fertilize your crop";
+"crop_reminder_harvest" = "Your crop is ready to harvest";
+"crop_reminder_generic" = "You have a crop reminder";
+"crop_season_tip" = "%@ is a good crop for this season";
+"filter_change_category" = "Changes the crop category filter";
+"loading" = "Loading";
+"profile_anonymous" = "Anonymous";
+"progress_log_entry" = "Progress log entry";
+"recommendations_add_hint" = "Adds this crop to your collection";
+"recommendations_score_hint" = "Recommendation score for this crop";
+"search_crops_hint" = "Type to search crops";
+"step_completed" = "Step completed";
+"step_pending" = "Step pending";
+"step_toggle_hint" = "Toggles whether this step is completed";
+"task_add" = "Add task";
+"task_add_hint" = "Opens the form to create a new task";
+"task_edit" = "Edit task";
+"task_edit_hint" = "Opens the task editor";
+"task_mark_complete" = "Mark as complete";
+"task_mark_incomplete" = "Mark as incomplete";
+"task_mark_completed" = "Completed";
+"task_mark_pending" = "Pending";
+"task_reminder_body" = "You have a task due";
+"task_status_completed" = "Task completed";
+"task_status_pending" = "Task pending";
+"task_summary_hint" = "Summary of pending and completed tasks";
+"task_toggle_hint" = "Toggles the task between completed and pending";
+"error_message" = "Error message";
+"image_picker" = "Image picker";
+"toggle_password_visibility" = "Show or hide password";
+"toggle_confirm_password_visibility" = "Show or hide password confirmation";
+"achievements_level_label" = "Level %d";
+"task_filter_hint" = "Select a task filter";
+"task_delete_hint" = "Shows an alert to confirm deletion";
+"task_delete_label" = "Delete task";
+"progress_note_placeholder" = "Write your note here...";
+"progress_photo_selected" = "Photo selected for the progress log";
+"profile_save_hint" = "Saves profile changes";
+"profile_username_hint" = "Enter your username";
+"achievements_percent_complete" = "%d percent complete";
+"cancel_hint" = "Cancels and closes without saving";
+"a11y_cancel_image_edit" = "Cancel image editing";
+"a11y_enter_email" = "Enter your email";
+"a11y_enter_password" = "Enter your password";
+"a11y_processing_login" = "Signing in";
+"a11y_login_hint" = "Signs in with the entered details";
+"a11y_reenter_password" = "Type your password again";
+"a11y_processing_register" = "Creating your account";
+"a11y_xp" = "%d experience points";

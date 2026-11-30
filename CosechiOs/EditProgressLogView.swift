@@ -115,7 +115,7 @@ struct EditProgressLogView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("cancel") { dismiss() }
                         .accessibilityLabel("cancel")
-                        .accessibilityHint("Cancela la edición y regresa sin guardar")
+                        .accessibilityHint(Text("cancel_hint"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("save") {

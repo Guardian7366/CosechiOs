@@ -79,7 +79,7 @@ struct UserProfileView: View {
                                 .aeroTextPrimary(theme)
                         }
                     }
-                    .accessibilityHint(Text("Guarda los cambios del perfil"))
+                    .accessibilityHint(Text("profile_save_hint"))
                 }
             }
 
@@ -132,7 +132,7 @@ struct UserProfileView: View {
             HStack(spacing: 14) {
                 profileAvatar
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(user?.username ?? NSLocalizedString("profile_anonymous", comment: "Anonymous"))
+                    Text(user?.username ?? LocalizationHelper.shared.localized("profile_anonymous"))
                         .font(.title2).bold()
                         .aeroTextPrimary(theme)
 
@@ -173,7 +173,7 @@ struct UserProfileView: View {
                     .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.06)))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.06)))
                     .accessibilityLabel(Text(LocalizedStringKey("profile_username")))
-                    .accessibilityHint(Text("Introduce tu nombre de usuario"))
+                    .accessibilityHint(Text("profile_username_hint"))
             }
         }
     }
@@ -316,7 +316,7 @@ struct UserProfileView: View {
                 }
 
                 Button {
-                    alertMessage = NSLocalizedString("profile_export", comment: "")
+                    alertMessage = LocalizationHelper.shared.localized("profile_export")
                     showAlert = true
                 } label: {
                     HStack {
@@ -406,10 +406,10 @@ struct UserProfileView: View {
         user.updatedAt = Date()
         do {
             try viewContext.save()
-            alertMessage = NSLocalizedString("profile_saved_success", comment: "")
+            alertMessage = LocalizationHelper.shared.localized("profile_saved_success")
             showAlert = true
         } catch {
-            alertMessage = String(format: NSLocalizedString("profile_saved_error", comment: ""), error.localizedDescription)
+            alertMessage = String(format: LocalizationHelper.shared.localized("profile_saved_error"), error.localizedDescription)
             showAlert = true
         }
         isSaving = false
@@ -424,10 +424,10 @@ struct UserProfileView: View {
             do {
                 try viewContext.save()
                 imageRefreshID = UUID()
-                alertMessage = NSLocalizedString("profile_image_saved", comment: "")
+                alertMessage = LocalizationHelper.shared.localized("profile_image_saved")
                 showAlert = true
             } catch {
-                alertMessage = String(format: NSLocalizedString("profile_image_save_error", comment: ""), error.localizedDescription)
+                alertMessage = String(format: LocalizationHelper.shared.localized("profile_image_save_error"), error.localizedDescription)
                 showAlert = true
             }
         }
@@ -463,9 +463,9 @@ struct UserProfileView: View {
             showingImagePicker = true
         } else {
             if source == .camera {
-                alertMessage = NSLocalizedString("profile_camera_unavailable", comment: "")
+                alertMessage = LocalizationHelper.shared.localized("profile_camera_unavailable")
             } else {
-                alertMessage = NSLocalizedString("profile_source_unavailable", comment: "")
+                alertMessage = LocalizationHelper.shared.localized("profile_source_unavailable")
             }
             showAlert = true
         }
@@ -508,7 +508,7 @@ struct AvatarEditorView: View {
             Spacer()
             HStack {
                 Button(LocalizedStringKey("cancel")) { dismiss() }
-                    .accessibilityHint(Text("Cancelar edición de imagen"))
+                    .accessibilityHint(Text("a11y_cancel_image_edit"))
                 Spacer()
                 Button(LocalizedStringKey("save")) {
                     onSave(image)

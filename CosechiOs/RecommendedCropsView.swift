@@ -71,7 +71,7 @@ struct RecommendedCropsView: View {
 
     private func addCrop(_ crop: Crop) {
         guard let uid = appState.currentUserID else {
-            self.showMessage = NSLocalizedString("recommendations_error_not_logged", comment: "")
+            self.showMessage = LocalizationHelper.shared.localized("recommendations_error_not_logged")
             return
         }
 
@@ -82,9 +82,9 @@ struct RecommendedCropsView: View {
                 context: viewContext
             )
             if added {
-                self.showMessage = NSLocalizedString("recommendations_added", comment: "")
+                self.showMessage = LocalizationHelper.shared.localized("recommendations_added")
             } else {
-                self.showMessage = NSLocalizedString("recommendations_in_collection", comment: "")
+                self.showMessage = LocalizationHelper.shared.localized("recommendations_in_collection")
             }
             loadRecommendations() // recargar después de agregar
         } catch {

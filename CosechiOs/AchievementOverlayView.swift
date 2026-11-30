@@ -16,7 +16,7 @@ struct AchievementOverlayView: View {
 
                 VStack(spacing: 16) {
                     if overlayType == "level" {
-                        Text(String(format: NSLocalizedString("notif_level_up_body", comment: ""), level))
+                        Text(String(format: LocalizationHelper.shared.localized("notif_level_up_body"), level))
                             .font(.title2).bold()
                             .foregroundColor(.white)
                             .shadow(radius: 4)
