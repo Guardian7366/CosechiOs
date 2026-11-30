@@ -420,7 +420,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CosechiOs/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "\"Se usa para tomar fotos que ayuden a identificar plagas o estado del cultivo.\"";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Usamos tu ubicación para adaptar recomendaciones de cultivos y clima.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CosechiOS usa tu ubicación aproximada, solo mientras usas la app, para recomendarte cultivos según el clima de tu zona. Es opcional.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "\"Se usa para guardar/seleccionar fotos de tus cultivos.\"";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -463,7 +463,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CosechiOs/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "\"Se usa para tomar fotos que ayuden a identificar plagas o estado del cultivo.\"";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Usamos tu ubicación para adaptar recomendaciones de cultivos y clima.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "CosechiOS usa tu ubicación aproximada, solo mientras usas la app, para recomendarte cultivos según el clima de tu zona. Es opcional.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "\"Se usa para guardar/seleccionar fotos de tus cultivos.\"";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

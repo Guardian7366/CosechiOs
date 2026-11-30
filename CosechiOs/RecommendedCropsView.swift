@@ -10,6 +10,10 @@ struct RecommendedCropsView: View {
     @State private var isLoading = false
     @State private var showMessage: String? = nil
 
+    @StateObject private var location = LocationProvider()
+    @State private var climate: ClimateContext? = ClimateCache.load()
+    @State private var weatherUnavailable = false
+
     var body: some View {
         FrutigerAeroBackground {
             ScrollView {
@@ -21,6 +25,9 @@ struct RecommendedCropsView: View {
                     )
                     // Ocultamos de VoiceOver porque es decorativo
                     .accessibilityHidden(true)
+
+                    climateBanner
+                        .padding(.horizontal)
 
                     if isLoading {
                         ProgressView()
@@ -46,7 +53,25 @@ struct RecommendedCropsView: View {
                 .padding(.top, 8)
             }
             .navigationTitle(LocalizedStringKey("recommendations_title"))
-            .onAppear(perform: loadRecommendations)
+            .onAppear {
+                loadRecommendations()
+                // Si el permiso ya estaba concedido, se actualiza el clima sin preguntar nada.
+                if location.access == .authorized { location.start() }
+                // Si el usuario retiró el permiso, se olvida el clima guardado.
+                if location.access == .denied { climate = nil; ClimateCache.clear(); loadRecommendations() }
+            }
+            // Cada vez que llega una ubicación nueva se consulta el clima y se recalcula.
+            // El permiso puede cambiar desde Ajustes sin que esta vista se recree.
+            .onChange(of: location.access) { _, newAccess in
+                if newAccess == .denied {
+                    climate = nil
+                    ClimateCache.clear()
+                    loadRecommendations()
+                }
+            }
+            .onChange(of: location.latitude) { _, _ in
+                Task { await refreshWeather() }
+            }
             .alert(item: $showMessage) { msg in
                 Alert(
                     title: Text(msg),
@@ -54,6 +79,73 @@ struct RecommendedCropsView: View {
                 )
             }
         }
+    }
+
+    // MARK: - Clima y ubicación
+
+    @ViewBuilder
+    private var climateBanner: some View {
+        let l = LocalizationHelper.shared
+        switch location.access {
+        case .notDetermined:
+            // El permiso solo se pide cuando el usuario toca el botón, con la explicación a la vista.
+            climateCard(icon: "location.circle", text: l.localized("recommendations_location_prompt")) {
+                Button(l.localized("recommendations_location_enable")) { location.start() }
+                    .buttonStyle(.borderedProminent)
+            }
+        case .denied:
+            // Plan B: las recomendaciones siguen funcionando con temporada, dificultad y experiencia.
+            climateCard(icon: "location.slash", text: l.localized("recommendations_location_denied")) {
+                Button(l.localized("recommendations_location_settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                .buttonStyle(.bordered)
+            }
+        case .authorized:
+            if let w = climate?.weather {
+                climateCard(icon: "thermometer.medium",
+                            text: String(format: l.localized("recommendations_weather_summary"),
+                                         Int(w.avgTemp.rounded()), Int(w.minTemp.rounded()), Int(w.maxTemp.rounded()))) { EmptyView() }
+            } else if weatherUnavailable || location.lookupFailed {
+                climateCard(icon: "wifi.exclamationmark", text: l.localized("recommendations_weather_unavailable")) { EmptyView() }
+            } else {
+                climateCard(icon: "location", text: l.localized("recommendations_weather_loading")) { EmptyView() }
+            }
+        }
+    }
+
+    private func climateCard<Extra: View>(icon: String, text: String, @ViewBuilder extra: () -> Extra) -> some View {
+        GlassCard {
+            HStack(spacing: 10) {
+                Image(systemName: icon).accessibilityHidden(true)
+                Text(text).font(.caption).foregroundColor(.secondary)
+                Spacer(minLength: 0)
+                extra()
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @MainActor
+    private func refreshWeather() async {
+        guard let lat = location.latitude, let lon = location.longitude else { return }
+        weatherUnavailable = false
+        let snapshot = await WeatherService.fetch(latitude: lat, longitude: lon)
+        // Si el permiso se retiró mientras se esperaba la respuesta, se descarta el resultado.
+        guard location.access == .authorized else { return }
+        // Aun sin clima se guarda la latitud (redondeada ~11 km): sirve para acertar la estación del hemisferio sur.
+        // Si el servicio falla se conserva el pronóstico anterior con SU fecha original, para que caduque a tiempo.
+        let ctx = ClimateContext(
+            latitude: WeatherService.coarse(lat),
+            weather: snapshot ?? climate?.weather,
+            weatherFetchedAt: snapshot != nil ? Date() : climate?.weatherFetchedAt
+        )
+        weatherUnavailable = (snapshot == nil && climate?.weather == nil)
+        climate = ctx
+        ClimateCache.save(ctx)
+        loadRecommendations()
     }
 
     // MARK: - Actions
@@ -64,7 +156,8 @@ struct RecommendedCropsView: View {
         recommendations = RecommendationHelper.recommendCrops(
             context: viewContext,
             forUserID: appState.currentUserID,
-            maxResults: 12
+            maxResults: 12,
+            climate: climate
         )
         isLoading = false
     }
@@ -156,7 +249,7 @@ private struct RecommendationCard: View {
                             .accessibilityLabel(Text(LocalizationHelper.shared.localized(cat)))
                     }
 
-                    ForEach(rec.reasons.prefix(3), id: \.self) { reason in
+                    ForEach(rec.reasons.prefix(4), id: \.self) { reason in
                         Text(LocalizationHelper.shared.localized(reason))
                             .font(.caption2)
                             .foregroundColor(.secondary)
