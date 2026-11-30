@@ -17,6 +17,12 @@ struct TaskHelper {
                 t.status = (t.status == "completed") ? "pending" : "completed"
                 t.updatedAt = Date()
                 try context.save()
+                // Completada → sin recordatorio; de vuelta a pendiente → se reprograma.
+                if t.status == "completed" {
+                    NotificationHelper.cancelNotification(for: t)
+                } else {
+                    NotificationHelper.scheduleNotification(for: t)
+                }
                 print("✅ TaskHelper.toggleCompletion: \(String(describing: t.title)) -> \(t.status ?? "")")
                 DispatchQueue.main.async { completion?() }
             } catch {

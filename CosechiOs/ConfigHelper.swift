@@ -33,6 +33,9 @@ struct ConfigHelper {
         cfg.language = savedLang
         
         cfg.notificationsEnabled = true // default ON
+        cfg.notifyTasks = true
+        cfg.notifyCrops = true
+        cfg.notifyTips = false
         cfg.theme = "Auto" // Auto | Light | Dark
         cfg.user = user
 
