@@ -40,11 +40,14 @@ enum AssetName {
 /// para que `scaledToFill` no ensanche el contenedor.
 struct AssetBackground: View {
     let name: String
-    init(_ name: String) { self.name = name }
+    /// Capa opcional encima de la imagen (p. ej. `AeroPalette.imageScrim` para oscurecerla en modo oscuro).
+    let scrim: Color
+    init(_ name: String, scrim: Color = .clear) { self.name = name; self.scrim = scrim }
 
     var body: some View {
         Color.clear
             .overlay(Image(name).resizable().scaledToFill())
+            .overlay(scrim)
             .clipped()
             .ignoresSafeArea()
             .accessibilityHidden(true)

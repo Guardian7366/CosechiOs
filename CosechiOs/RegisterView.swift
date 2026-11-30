@@ -18,17 +18,8 @@ struct RegisterView: View {
 
     var body: some View {
         ZStack {
-            // 🌈 Fondo Frutiger Aero degradante
-            LinearGradient(
-                gradient: Gradient(colors: [
-                    Color(hex: "89F7FE"),
-                    Color(hex: "66A6FF"),
-                    Color(hex: "D16BA5")
-                ]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            // 🌈 Fondo de bienvenida (igual que Login)
+            AssetBackground(AssetName.welcomeBackground, scrim: AeroPalette.imageScrim)
 
             // ✨ Círculos difusos estilo "aero bubbles"
             ZStack {
@@ -57,8 +48,8 @@ struct RegisterView: View {
                 Spacer().frame(height: 95)
 
                 Text("register_title")
-                    .font(.largeTitle).bold()
-                    .foregroundColor(.white)
+                    .font(AeroFont.largeTitle)
+                    .foregroundColor(AeroPalette.onImage)
                     .shadow(radius: 3)
 
                 // Nombre de usuario
@@ -96,7 +87,7 @@ struct RegisterView: View {
 
                     Button { showPassword.toggle() } label: {
                         Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(AeroPalette.onImage.opacity(0.85))
                     }
                     .accessibilityLabel("toggle_password_visibility")
                     .accessibilityHint(Text("toggle_password_visibility"))
@@ -122,7 +113,7 @@ struct RegisterView: View {
 
                     Button { showConfirmPassword.toggle() } label: {
                         Image(systemName: showConfirmPassword ? "eye.slash.fill" : "eye.fill")
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(AeroPalette.onImage.opacity(0.85))
                     }
                     .accessibilityLabel("toggle_confirm_password_visibility")
                     .accessibilityHint(Text("toggle_confirm_password_visibility"))
@@ -131,8 +122,10 @@ struct RegisterView: View {
                 // Errores
                 if let error = errorMessage {
                     Text(error)
-                        .foregroundColor(.red)
-                        .font(.caption)
+                        .foregroundColor(AeroPalette.danger)
+                        .font(AeroFont.caption)
+                        .padding(8)
+                        .background(AeroPalette.fieldFill, in: RoundedRectangle(cornerRadius: AeroMetrics.controlRadius, style: .continuous))
                         .accessibilityLabel("error_message")
                         .accessibilityHint(error)
                 }
@@ -148,23 +141,9 @@ struct RegisterView: View {
                             .accessibilityHint(Text("a11y_processing_register"))
                     } else {
                         Text("register_button")
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(
-                                    gradient: Gradient(colors: [
-                                        Color(hex: "00C9FF"),
-                                        Color(hex: "92FE9D")
-                                    ]),
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                            .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
                     }
                 }
+                .buttonStyle(.aeroPrimary)
                 .disabled(isLoading)
                 .accessibilityLabel("register_button")
                 .accessibilityHint("Crea una nueva cuenta con los datos ingresados")

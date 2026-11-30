@@ -74,6 +74,14 @@ enum AeroPalette {
     static let fieldFill   = Color.aero(light: "FFFFFF", dark: "FFFFFF", lightAlpha: 0.70, darkAlpha: 0.10)
     static let fieldStroke = Color.aero(light: "0070B8", dark: "FFFFFF", lightAlpha: 0.25, darkAlpha: 0.22)
 
+    /// Capa sobre imágenes de fondo claras (welcome_background): transparente en claro,
+    /// azul noche en oscuro para que el texto y los campos conserven contraste.
+    static let imageScrim = Color.aero(light: "000814", dark: "000814", lightAlpha: 0, darkAlpha: 0.55)
+    /// Fondo de barras de progreso.
+    static let track = Color.aero(light: "0070B8", dark: "FFFFFF", lightAlpha: 0.15, darkAlpha: 0.18)
+    /// Texto que va sobre fondos de imagen verdes (siempre claro, con sombra).
+    static let onImage = Color.white
+
     // Estados
     static let success = Color.aero(light: "00A86B", dark: "2EDC9A")
     static let warning = Color.aero(light: "E08A00", dark: "FFB84D")
