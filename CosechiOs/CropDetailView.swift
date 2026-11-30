@@ -104,12 +104,7 @@ struct CropDetailView: View {
             content()
         }
         .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(Color.white.opacity(0.15))
-                .background(Color.white.opacity(0.05).blur(radius: 6))
-                .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
-        )
+        .aeroSurface(cornerRadius: 20)
     }
 }
 
@@ -121,7 +116,7 @@ extension CropDetailView {
                    Text(localizedName())
                        .font(.title)
                        .bold()
-                       .foregroundColor(.white)
+                       .foregroundColor(AeroPalette.textPrimary)
 
                    Spacer()
 
@@ -131,13 +126,13 @@ extension CropDetailView {
                        .padding(8)
                        .background(difficultyColor(crop.difficulty ?? ""))
                        .cornerRadius(10)
-                       .foregroundColor(.white)
+                       .foregroundColor(.white) // sobre color sólido de dificultad
                }
 
                if let descKey = crop.cropDescription, !descKey.isEmpty {
                    Text(LocalizationHelper.shared.localized(descKey))
                        .font(.body)
-                       .foregroundColor(.white.opacity(0.85))
+                       .foregroundColor(AeroPalette.textPrimary.opacity(0.85))
                }
 
                if let catKey = crop.category {
@@ -147,7 +142,7 @@ extension CropDetailView {
                        .padding(.horizontal, 8)
                        .background(Color.green.opacity(0.25))
                        .cornerRadius(8)
-                       .foregroundColor(.white)
+                       .foregroundColor(AeroPalette.textPrimary)
                }
 
                if isRecommendedNow() {
@@ -156,7 +151,7 @@ extension CropDetailView {
                        .padding(6)
                        .background(Color.green.opacity(0.3))
                        .cornerRadius(8)
-                       .foregroundColor(.white)
+                       .foregroundColor(AeroPalette.textPrimary)
                }
            }
     }
@@ -188,7 +183,7 @@ extension CropDetailView {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizationHelper.shared.localized("crop_seasons"))
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
 
             if let stored = crop.recommendedSeasons as? [String], !stored.isEmpty {
                 HStack(spacing: 12) {
@@ -199,14 +194,14 @@ extension CropDetailView {
                                 .font(.subheadline)
                         }
                         .padding(6)
-                        .background(Color.white.opacity(0.15))
+                        .background(AeroPalette.fieldFill)
                         .cornerRadius(8)
-                        .foregroundColor(.white)
+                        .foregroundColor(AeroPalette.textPrimary)
                     }
                 }
             } else {
                 Text(LocalizationHelper.shared.localized("crop_seasons_none"))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             }
         }
     }
@@ -249,7 +244,7 @@ extension CropDetailView {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizationHelper.shared.localized("crop_tasks_title"))
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
 
             ForEach(filteredTasks) { task in
                 HStack {
@@ -257,12 +252,12 @@ extension CropDetailView {
                         Text(task.title ?? LocalizationHelper.shared.localized("task_default"))
                             .font(.subheadline)
                             .strikethrough(task.status == "completed")
-                            .foregroundColor(.white)
+                            .foregroundColor(AeroPalette.textPrimary)
 
                         if let date = task.dueDate {
                             Text("⏰ \(date.formatted(date: .abbreviated, time: .shortened))")
                                 .font(.caption)
-                                .foregroundColor(.white.opacity(0.7))
+                                .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                         }
                     }
                     .accessibilityElement(children: .combine) // 👈 une toda la fila como 1 elemento
@@ -294,7 +289,7 @@ extension CropDetailView {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizationHelper.shared.localized("crop_steps"))
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
 
             let stepsSet = (crop.steps as? Set<Step>) ?? []
             let sortedSteps: [Step] = stepsSet.sorted { $0.order < $1.order }
@@ -310,7 +305,7 @@ extension CropDetailView {
                     HStack(alignment: .top, spacing: 8) {
                         Button { toggleStep(step) } label: {
                             Image(systemName: stepProgress[stepID] == true ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(stepProgress[stepID] == true ? .green : .white.opacity(0.7))
+                                .foregroundColor(stepProgress[stepID] == true ? Color.green : AeroPalette.textPrimary.opacity(0.7))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(LocalizationHelper.shared.localized(step.title ?? "")))
@@ -322,14 +317,14 @@ extension CropDetailView {
                         VStack(alignment: .leading, spacing: 4) {
                             if let stepKey = step.title {
                                 Text(LocalizationHelper.shared.localized(stepKey))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                     .strikethrough(stepProgress[stepID] == true)
                             }
 
                             if step.estimateDuration > 0 {
                                 Text("\(step.estimateDuration) " + LocalizationHelper.shared.localized("days_abbr"))
                                     .font(.caption2)
-                                    .foregroundColor(.white.opacity(0.7))
+                                    .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                             }
 
                             if let sd = step.stepDescription, !sd.isEmpty {
@@ -338,11 +333,11 @@ extension CropDetailView {
                                     let stepTitleLocalized = LocalizationHelper.shared.localized(step.title ?? "")
                                     Text(String(format: resolved, stepTitleLocalized))
                                         .font(.caption2)
-                                        .foregroundColor(.white.opacity(0.7))
+                                        .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                                 } else {
                                     Text(resolved)
                                         .font(.caption2)
-                                        .foregroundColor(.white.opacity(0.7))
+                                        .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                                 }
                             }
                         }
@@ -356,18 +351,18 @@ extension CropDetailView {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizationHelper.shared.localized("crop_progress_title"))
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
 
             if progressLogs.isEmpty {
                 Text(LocalizationHelper.shared.localized("crop_progress_empty"))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             } else {
                 ForEach(progressLogs, id: \.progressID) { log in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(log.date ?? Date(), style: .date)
                                 .font(.caption)
-                                .foregroundColor(.white.opacity(0.7))
+                                .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
 
                             if let categoryKey = log.category {
                                 Text(LocalizationHelper.shared.localized(categoryKey))
@@ -375,14 +370,14 @@ extension CropDetailView {
                                     .padding(4)
                                     .background(Color.blue.opacity(0.25))
                                     .cornerRadius(6)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                             }
 
                             Spacer()
 
                             Button { selectedLog = log } label: {
                                 Image(systemName: "pencil")
-                                    .foregroundColor(.white.opacity(0.8))
+                                    .foregroundColor(AeroPalette.textPrimary.opacity(0.8))
                             }
 
                             Button(role: .destructive) {
@@ -399,7 +394,7 @@ extension CropDetailView {
                         
                         if let note = log.note {
                             Text(note)
-                                .foregroundColor(.white)
+                                .foregroundColor(AeroPalette.textPrimary)
                         }
 
                         if let data = log.imageData, let img = UIImage(data: data) {
@@ -425,13 +420,13 @@ extension CropDetailView {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizationHelper.shared.localized("crop_recommendations"))
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
 
             if let stepsSet = crop.steps as? Set<Step>, !stepsSet.isEmpty {
                 let totalDays = stepsSet.reduce(0) { $0 + Int($1.estimateDuration) }
                 Text("⏳ " + String(format: LocalizationHelper.shared.localized("crop_estimated_duration"), totalDays))
                     .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             }
 
             if let info = crop.info {
@@ -490,11 +485,11 @@ extension CropDetailView {
                         Text("🌾 \(LocalizationHelper.shared.localized("crop_harvest_months")): \(mapped)")
                     }
                 }
-                .foregroundColor(.white.opacity(0.9))
+                .foregroundColor(AeroPalette.textPrimary.opacity(0.9))
                 .font(.subheadline)
             } else {
                 Text(LocalizationHelper.shared.localized("crop_info_unavailable"))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             }
         }
     }

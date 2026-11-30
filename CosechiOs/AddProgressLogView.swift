@@ -27,12 +27,12 @@ struct AddProgressLogView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("progress_note")
                                     .font(.headline)
-                                    .foregroundColor(.white.opacity(0.9))
+                                    .foregroundColor(AeroPalette.textPrimary.opacity(0.9))
 
                                 ZStack(alignment: .topLeading) {
                                     if note.isEmpty {
                                         Text("progress_note_placeholder")
-                                            .foregroundColor(.white.opacity(0.4))
+                                            .foregroundColor(AeroPalette.textPrimary.opacity(0.4))
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 14)
                                             .accessibilityHidden(true)
@@ -41,9 +41,9 @@ struct AddProgressLogView: View {
                                         .scrollContentBackground(.hidden)
                                         .frame(minHeight: 120)
                                         .padding(8)
-                                        .background(Color.black.opacity(0.25))
+                                        .background(AeroPalette.fieldFill)
                                         .cornerRadius(10)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AeroPalette.textPrimary)
                                         .accessibilityLabel("progress_note")
                                         .accessibilityHint("Ingresa una nota de progreso para tu cultivo")
                                 }
@@ -55,7 +55,7 @@ struct AddProgressLogView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("progress_category")
                                     .font(.headline)
-                                    .foregroundColor(.white.opacity(0.9))
+                                    .foregroundColor(AeroPalette.textPrimary.opacity(0.9))
 
                                 Picker("progress_category", selection: $category) {
                                     ForEach(categories, id: \.self) { cat in
@@ -63,7 +63,7 @@ struct AddProgressLogView: View {
                                     }
                                 }
                                 .pickerStyle(.menu)
-                                .foregroundColor(.white)
+                                .foregroundColor(AeroPalette.textPrimary)
                                 .accessibilityLabel("progress_category")
                                 .accessibilityHint("Selecciona la categoría correspondiente al progreso")
                             }
@@ -74,7 +74,7 @@ struct AddProgressLogView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("progress_photo")
                                     .font(.headline)
-                                    .foregroundColor(.white.opacity(0.9))
+                                    .foregroundColor(AeroPalette.textPrimary.opacity(0.9))
 
                                 if let img = image {
                                     VStack {

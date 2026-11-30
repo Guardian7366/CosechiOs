@@ -346,7 +346,7 @@ struct DashboardView: View {
                                         Text("\(Int(rec.score))")
                                             .font(.caption2)
                                             .padding(6)
-                                            .background(Color.white.opacity(0.2))
+                                            .background(AeroPalette.fieldFill)
                                             .cornerRadius(8)
                                     }
                                 }

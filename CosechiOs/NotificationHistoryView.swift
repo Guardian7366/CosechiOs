@@ -35,7 +35,7 @@ struct NotificationHistoryView: View {
                                 HStack {
                                     Text(log.title ?? "")
                                         .font(.headline)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AeroPalette.textPrimary)
                                     Spacer()
                                     if let d = log.date {
                                         Text(d, style: .time)

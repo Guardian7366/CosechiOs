@@ -41,19 +41,7 @@ struct AchievementBadgeCard: View {
                     .minimumScaleFactor(0.75)
             }
             .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color.white.opacity(0.25))
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(LinearGradient(
-                                colors: [Color.white.opacity(0.15), Color.white.opacity(0.05)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ))
-                    )
-                    .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
-            )
+            .aeroSurface(cornerRadius: 16)
         } else {
             EmptyView()
         }

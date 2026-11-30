@@ -240,7 +240,7 @@ private struct RecommendationCard: View {
                         Text(String(format: "%.0f", rec.score))
                             .font(.caption2)
                             .padding(6)
-                            .background(Color.white.opacity(0.18))
+                            .background(AeroPalette.fieldFill)
                             .cornerRadius(8)
                             .accessibilityLabel(Text("\(Int(rec.score))"))
                             .accessibilityHint(Text(LocalizationHelper.shared.localized("recommendations_score_hint")))
