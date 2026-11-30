@@ -520,3 +520,18 @@
 "new_progress" = "Nueva historia";
 "error_username_taken" = "Ese nombre de usuario ya está en uso. Elige otro.";
 "error_empty_field" = "Completa todos los campos.";
+
+/* Recomendaciones por clima y ubicación */
+"recommendations_location_prompt" = "Permite usar tu ubicación aproximada para recomendarte cultivos según el clima de tu zona. Solo se envían coordenadas redondeadas (~11 km) a Open-Meteo; no se guarda tu ubicación exacta.";
+"recommendations_location_enable" = "Activar";
+"recommendations_location_denied" = "Sin ubicación, las recomendaciones usan solo la temporada, la dificultad y tu experiencia. Puedes activarla en Ajustes.";
+"recommendations_location_settings" = "Ajustes";
+"recommendations_weather_loading" = "Obteniendo el clima de tu zona…";
+"recommendations_weather_unavailable" = "No se pudo obtener el clima ahora (¿sin conexión?). Se usan temporada, dificultad y experiencia.";
+"recommendations_weather_summary" = "Próximos 7 días en tu zona: media %d°C, mínima %d°C, máxima %d°C.";
+"recommendations_reason_temp_ok" = "Su temperatura ideal encaja con el clima actual (%d°C de media).";
+"recommendations_reason_temp_near" = "Está algo fuera de su temperatura ideal (%d°C de media), pero es viable.";
+"recommendations_reason_temp_bad" = "El clima actual (%d°C de media) está lejos de su temperatura ideal.";
+"recommendations_reason_frost_risk" = "Se prevén heladas y este cultivo es sensible al frío.";
+"recommendations_reason_frost_ok" = "Tolera las heladas previstas.";
+"recommendations_reason_heat_risk" = "Se prevé calor extremo y no lo soporta bien.";

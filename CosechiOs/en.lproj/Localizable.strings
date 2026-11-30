@@ -520,3 +520,18 @@
 "new_progress" = "New history";
 "error_username_taken" = "Username already taken. Please choose another one.";
 "error_empty_field" = "Please fill in all fields.";
+
+/* Climate- and location-based recommendations */
+"recommendations_location_prompt" = "Allow your approximate location to get crop suggestions for your local weather. Only rounded coordinates (~11 km) are sent to Open-Meteo; your exact location is never stored.";
+"recommendations_location_enable" = "Enable";
+"recommendations_location_denied" = "Without location, recommendations use only season, difficulty and your experience. You can enable it in Settings.";
+"recommendations_location_settings" = "Settings";
+"recommendations_weather_loading" = "Getting the weather for your area…";
+"recommendations_weather_unavailable" = "Couldn’t get the weather right now (offline?). Season, difficulty and experience are used instead.";
+"recommendations_weather_summary" = "Next 7 days in your area: average %d°C, low %d°C, high %d°C.";
+"recommendations_reason_temp_ok" = "Its ideal temperature matches the current weather (%d°C average).";
+"recommendations_reason_temp_near" = "Slightly outside its ideal temperature (%d°C average), but workable.";
+"recommendations_reason_temp_bad" = "The current weather (%d°C average) is far from its ideal temperature.";
+"recommendations_reason_frost_risk" = "Frost is forecast and this crop is frost-sensitive.";
+"recommendations_reason_frost_ok" = "Tolerates the forecast frost.";
+"recommendations_reason_heat_risk" = "Extreme heat is forecast and it doesn’t handle it well.";
