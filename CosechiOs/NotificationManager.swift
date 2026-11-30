@@ -70,24 +70,26 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
         let id = response.notification.request.identifier
 
+        // iOS puede suspender la app en cuanto se llama a completionHandler: solo se llama
+        // cuando la acción ya terminó de guardarse / programarse.
         switch response.actionIdentifier {
         case "COMPLETE_TASK":
-            handleCompleteTask(id: id)
+            handleCompleteTask(id: id, done: completionHandler)
 
         case "SNOOZE_TASK":
-            handleSnoozeTask(id: id)
+            handleSnoozeTask(id: id, done: completionHandler)
 
         case "VIEW_CROP":
             print("🔎 Abrir detalle de cultivo \(id)")
+            completionHandler()
 
         case "VIEW_TIPS":
             print("💡 Abrir sección de tips")
+            completionHandler()
 
         default:
-            break
+            completionHandler()
         }
-
-        completionHandler()
     }
 
     /// Con la app abierta iOS no muestra nada por defecto: se fuerza el banner y el sonido.
@@ -102,8 +104,10 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         UUID(uuidString: identifier.replacingOccurrences(of: "_snooze", with: ""))
     }
 
-    private func withTask(id: String, _ body: @escaping (TaskEntity, NSManagedObjectContext) -> Void) {
-        guard let uuid = taskUUID(from: id) else { return }
+    private func withTask(id: String,
+                          done: @escaping () -> Void,
+                          _ body: @escaping (TaskEntity, NSManagedObjectContext, @escaping () -> Void) -> Void) {
+        guard let uuid = taskUUID(from: id) else { done(); return }
         let context = PersistenceController.shared.container.viewContext
         // El delegado se llama fuera del hilo principal: todo acceso a Core Data va dentro de perform.
         context.perform {
@@ -111,22 +115,23 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             fetch.predicate = NSPredicate(format: "taskID == %@", uuid as CVarArg)
             fetch.fetchLimit = 1
             if let task = try? context.fetch(fetch).first {
-                body(task, context)
+                body(task, context, done)
+            } else {
+                done()
             }
         }
     }
 
-    private func handleCompleteTask(id: String) {
-        withTask(id: id) { task, context in
-            TaskHelper.completeTask(task, context: context)
-            print("✅ Tarea completada desde notificación: \(task.title ?? "")")
+    private func handleCompleteTask(id: String, done: @escaping () -> Void) {
+        withTask(id: id, done: done) { task, context, finish in
+            // La variante con objectID avisa cuando el guardado terminó.
+            TaskHelper.completeTask(task.objectID, context: context, completion: finish)
         }
     }
 
-    private func handleSnoozeTask(id: String) {
-        withTask(id: id) { task, _ in
-            NotificationHelper.snooze(task: task, minutes: 15)
-            print("⏰ Tarea pospuesta 15 minutos: \(task.title ?? "")")
+    private func handleSnoozeTask(id: String, done: @escaping () -> Void) {
+        withTask(id: id, done: done) { task, _, finish in
+            NotificationHelper.snooze(task: task, minutes: 15, completion: finish)
         }
     }
 }

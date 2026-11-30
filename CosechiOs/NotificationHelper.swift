@@ -112,8 +112,8 @@ struct NotificationHelper {
     }
 
     /// Pospone el recordatorio sin tocar la fecha de vencimiento ni la recurrencia de la tarea.
-    static func snooze(task: TaskEntity, minutes: Int = 15) {
-        guard let taskID = task.taskID else { return }
+    static func snooze(task: TaskEntity, minutes: Int = 15, completion: (() -> Void)? = nil) {
+        guard let taskID = task.taskID else { completion?(); return }
         let content = makeTaskContent(for: task)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(minutes * 60), repeats: false)
         let request = UNNotificationRequest(identifier: snoozeIdentifier(for: taskID), content: content, trigger: trigger)
@@ -121,6 +121,7 @@ struct NotificationHelper {
             if let error = error {
                 print("❌ Error snoozing task: \(error.localizedDescription)")
             }
+            completion?()
         }
     }
 
