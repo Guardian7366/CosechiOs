@@ -77,7 +77,8 @@ final class AuthViewModel: ObservableObject {
         self.isAuthenticated = true
     }
 
-    func login(email: String, password: String) async throws {
+    func login(email rawEmail: String, password: String) async throws {
+        let email = rawEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         // Buscar user
         let fr: NSFetchRequest<NSManagedObject> = NSFetchRequest(entityName: "User")
         fr.predicate = NSPredicate(format: "email ==[c] %@", email.lowercased())
