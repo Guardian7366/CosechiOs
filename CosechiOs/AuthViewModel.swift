@@ -17,13 +17,17 @@ final class AuthViewModel: ObservableObject {
         case usernameTaken
         case emptyField
         case invalidCredentials
+        case invalidEmail
+        case passwordTooShort
         case unknown(Error)
         var errorDescription: String? {
             switch self {
-            case .emailTaken: return "El correo ya está en uso."
+            case .emailTaken: return LocalizationHelper.shared.localized("error_email_taken")
             case .usernameTaken: return LocalizationHelper.shared.localized("error_username_taken")
             case .emptyField: return LocalizationHelper.shared.localized("error_empty_field")
-            case .invalidCredentials: return "Correo o contraseña incorrectos."
+            case .invalidCredentials: return LocalizationHelper.shared.localized("error_invalid_credentials")
+            case .invalidEmail: return LocalizationHelper.shared.localized("error_invalid_email")
+            case .passwordTooShort: return LocalizationHelper.shared.localized("error_password_short")
             case .unknown(let e): return e.localizedDescription
             }
         }
@@ -33,8 +37,8 @@ final class AuthViewModel: ObservableObject {
         let username = rawUsername.trimmingCharacters(in: .whitespacesAndNewlines)
         let email = rawEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !username.isEmpty, !email.isEmpty else { throw AuthError.emptyField }
-        // Validación simple
-        guard password.count >= 8 else { throw AuthError.unknown(NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: "Contraseña muy corta"])) }
+        guard AccountValidation.isValidEmail(email) else { throw AuthError.invalidEmail }
+        guard password.count >= 8 else { throw AuthError.passwordTooShort }
 
         let fr: NSFetchRequest<NSManagedObject> = NSFetchRequest(entityName: "User")
         fr.predicate = NSPredicate(format: "email ==[c] %@", email.lowercased())

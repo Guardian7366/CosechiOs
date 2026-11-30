@@ -3,6 +3,7 @@ import SwiftUI
 struct RegisterView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var appState: AppState
+    @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var authVM = AuthViewModel()
 
     @State private var username = ""
@@ -168,8 +169,9 @@ struct RegisterView: View {
 
         do {
             try await authVM.register(username: username, email: email, password: password)
-            appState.currentUserID = authVM.currentUserID
-            appState.isAuthenticated = true
+            if let uid = authVM.currentUserID {
+                appState.signIn(userID: uid, context: viewContext, rescheduleNotifications: false)
+            }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

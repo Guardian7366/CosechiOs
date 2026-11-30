@@ -128,8 +128,11 @@ struct LoadingView: View {
         withAnimation(.easeInOut(duration: 0.8)) { progress = 1.0 }
         statusMessage = "loading_ready"
 
+        // Si hay una sesión recordada, entra directo a la app (IntroView muestra el menú principal).
+        appState.restoreSession(context: viewContext)
+
         let elapsed = Date().timeIntervalSince(start)
-        let minimum: Double = 5.0
+        let minimum: Double = 2.5
         if elapsed < minimum {
             let remaining = minimum - elapsed
             try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))

@@ -15,6 +15,47 @@ final class AppState: ObservableObject {
     @Published var appLanguage: String = UserDefaults.standard.string(forKey: "appLanguage") ?? "es" {
         didSet { UserDefaults.standard.set(appLanguage, forKey: "appLanguage") }
     }
+
+    /// Abre la sesión de una cuenta y la recuerda para el próximo arranque.
+    /// `rescheduleNotifications`: true al iniciar sesión con contraseña (recupera los recordatorios que
+    /// el cierre de sesión canceló); false al restaurar una sesión recordada, para no borrar pospuestas.
+    func signIn(userID: UUID, context: NSManagedObjectContext, rescheduleNotifications: Bool) {
+        currentUserID = userID
+        isAuthenticated = true
+        SessionStore.save(userID)
+        guard rescheduleNotifications else { return }
+        let fr: NSFetchRequest<User> = User.fetchRequest()
+        fr.predicate = NSPredicate(format: "userID == %@", userID as CVarArg)
+        fr.fetchLimit = 1
+        if let user = try? context.fetch(fr).first {
+            NotificationHelper.rescheduleAll(forUser: user, context: context)
+        }
+    }
+
+    /// Cierra la sesión: olvida la cuenta y cancela sus notificaciones para que no lleguen a quien
+    /// use el dispositivo después.
+    func signOut() {
+        NotificationHelper.cancelAllNotifications()
+        SessionStore.clear()
+        isAuthenticated = false
+        currentUserID = nil
+        selectedTab = .dashboard
+    }
+
+    /// Reabre la sesión recordada si esa cuenta sigue existiendo. Devuelve `true` si la restauró.
+    @discardableResult
+    func restoreSession(context: NSManagedObjectContext) -> Bool {
+        guard let uid = SessionStore.load() else { return false }
+        let fr: NSFetchRequest<User> = User.fetchRequest()
+        fr.predicate = NSPredicate(format: "userID == %@", uid as CVarArg)
+        fr.fetchLimit = 1
+        guard let exists = try? context.count(for: fr), exists > 0 else {
+            SessionStore.clear()
+            return false
+        }
+        signIn(userID: uid, context: context, rescheduleNotifications: false)
+        return true
+    }
 }
 
 @main

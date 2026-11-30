@@ -329,9 +329,7 @@ struct UserProfileView: View {
                 }
 
                 Button(role: .destructive) {
-                    appState.isAuthenticated = false
-                    appState.currentUserID = nil
-                    appState.selectedTab = .dashboard
+                    appState.signOut()
                 } label: {
                     HStack {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
@@ -418,17 +416,26 @@ struct UserProfileView: View {
     private func saveProfile() {
         guard let user = user else { return }
         isSaving = true
-        user.username = usernameText.trimmingCharacters(in: .whitespacesAndNewlines)
-        user.updatedAt = Date()
+        defer { isSaving = false }
         do {
+            // Rechaza nombres vacíos o ya usados por otra cuenta (antes sobrescribía esa cuenta).
+            let name = try AccountValidation.validateUsername(usernameText, for: user.userID, context: viewContext)
+            user.username = name
+            user.updatedAt = Date()
+            usernameText = name
             try viewContext.save()
             alertMessage = LocalizationHelper.shared.localized("profile_saved_success")
             showAlert = true
+        } catch let error as UsernameError {
+            viewContext.rollback()
+            usernameText = user.username ?? ""
+            alertMessage = LocalizationHelper.shared.localized(error == .taken ? "error_username_taken" : "error_empty_field")
+            showAlert = true
         } catch {
+            viewContext.rollback()
             alertMessage = String(format: LocalizationHelper.shared.localized("profile_saved_error"), error.localizedDescription)
             showAlert = true
         }
-        isSaving = false
     }
 
     private func saveEditedImage() {

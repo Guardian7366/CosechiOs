@@ -3,6 +3,7 @@ import SwiftUI
 struct LoginView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var appState: AppState
+    @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var authVM = AuthViewModel()
 
     @State private var email = ""
@@ -105,8 +106,9 @@ struct LoginView: View {
 
         do {
             try await authVM.login(email: email, password: password)
-            appState.currentUserID = authVM.currentUserID
-            appState.isAuthenticated = true
+            if let uid = authVM.currentUserID {
+                appState.signIn(userID: uid, context: viewContext, rescheduleNotifications: true)
+            }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
