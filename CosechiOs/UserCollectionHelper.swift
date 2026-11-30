@@ -53,6 +53,10 @@ struct UserCollectionHelper {
             let fr: NSFetchRequest<UserCollection> = UserCollection.fetchRequest()
             fr.predicate = NSPredicate(format: "user == %@ AND crop.cropID == %@", user, cropID as CVarArg)
             if let uc = try context.fetch(fr).first {
+                // Al quitar el cultivo también se quitan sus tareas automáticas pendientes del calendario de siembra.
+                if let crop = uc.crop {
+                    try SowingCalendarHelper.removeAutoTasks(user: user, crop: crop, context: context)
+                }
                 context.delete(uc)
                 try context.save()
                 print("🗑️ Eliminado cropID=\(cropID) de la colección del usuario \(userID)")

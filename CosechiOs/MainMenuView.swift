@@ -58,6 +58,12 @@ struct MainMenuView: View {
                         .accessibilityLabel(Text("menu_tasks"))
                         .accessibilityAddTraits(.isButton)
 
+                        NavigationLink(destination: SowingCalendarView()) {
+                            MenuCardView(icon: "calendar.badge.clock", title: "menu_sowing_calendar")
+                        }
+                        .accessibilityLabel(Text("menu_sowing_calendar"))
+                        .accessibilityAddTraits(.isButton)
+
                         NavigationLink(destination: TaskListView()) {
                             MenuCardView(icon: "checklist", title: "menu_all_tasks")
                         }
