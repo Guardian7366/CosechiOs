@@ -169,9 +169,7 @@ struct UserProfileView: View {
                 TextField(LocalizedStringKey("profile_username"), text: $usernameText)
                     .autocapitalization(.words)
                     .disableAutocorrection(true)
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.06)))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.06)))
+                    .aeroTextField()
                     .accessibilityLabel(Text(LocalizedStringKey("profile_username")))
                     .accessibilityHint(Text("profile_username_hint"))
             }
@@ -313,7 +311,7 @@ struct UserProfileView: View {
                     HStack {
                         Image(systemName: "trash")
                         Text(LocalizedStringKey("profile_delete_photo"))
-                            .aeroTextInverse(theme)
+                            .foregroundColor(AeroPalette.danger)
                         Spacer()
                     }
                 }
@@ -362,7 +360,7 @@ struct UserProfileView: View {
                         Image(systemName: "person.crop.circle.fill")
                             .resizable()
                             .scaledToFit()
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(AeroPalette.textSecondary)
                             .background(Circle().fill(theme.primaryStart).opacity(0.12))
                             .accessibilityLabel(Text("Avatar de perfil predeterminado"))
                     }

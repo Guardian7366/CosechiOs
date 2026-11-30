@@ -191,6 +191,29 @@ public extension ButtonStyle where Self == AeroButtonStyle {
     static var aeroDestructive: AeroButtonStyle { AeroButtonStyle(kind: .destructive) }
 }
 
+// MARK: - Superficie de tarjeta para contenido que no usa GlassCard
+public struct AeroSurface: ViewModifier {
+    var cornerRadius: CGFloat
+
+    public func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        content.background(
+            shape
+                .fill(.ultraThinMaterial)
+                .overlay(shape.fill(AeroPalette.cardTint))
+                .overlay(shape.stroke(AeroPalette.cardStroke, lineWidth: 1))
+                .shadow(color: AeroPalette.cardShadow, radius: 8, x: 0, y: 4)
+        )
+    }
+}
+
+public extension View {
+    /// Fondo de tarjeta claro/oscuro (mismo aspecto que `GlassCard`).
+    func aeroSurface(cornerRadius: CGFloat = AeroMetrics.cardRadius) -> some View {
+        modifier(AeroSurface(cornerRadius: cornerRadius))
+    }
+}
+
 // MARK: - Icon helper
 public extension Image {
     func aeroIconStyle(size: CGFloat = 28) -> some View {

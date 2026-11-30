@@ -33,7 +33,7 @@ struct TaskListView: View {
                 .padding(.horizontal)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.white.opacity(0.12))
+                        .fill(AeroPalette.fieldFill)
                 )
                 .padding(.top, 12)
                 .accessibilityLabel(Text("task_filter"))

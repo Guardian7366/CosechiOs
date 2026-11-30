@@ -152,7 +152,7 @@ struct AchievementsView: View {
                     .accessibilityHidden(true)
             } else {
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(Color.white.opacity(0.08))
+                    .fill(AeroPalette.track)
                     .frame(width: 60, height: 60)
                     .accessibilityHidden(true)
             }

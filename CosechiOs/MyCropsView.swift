@@ -76,32 +76,24 @@ struct MyCropsView: View {
                                                     )
                                                 )
                                                 .font(.headline)
-                                                .foregroundColor(.white)
+                                                .foregroundColor(AeroPalette.textPrimary)
                                                 .accessibilityHidden(true)
 
                                                 if let categoryKey = crop.category {
                                                     Text(LocalizationHelper.shared.localized(categoryKey))
                                                         .font(.subheadline)
-                                                        .foregroundColor(.white.opacity(0.8))
+                                                        .foregroundColor(AeroPalette.textPrimary.opacity(0.8))
                                                         .accessibilityHidden(true)
                                                 }
                                             }
 
                                             Spacer()
                                             Image(systemName: "chevron.right")
-                                                .foregroundColor(.white.opacity(0.7))
+                                                .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                                                 .accessibilityHidden(true)
                                         }
                                         .padding()
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 20)
-                                                .fill(Color.white.opacity(0.15))
-                                                .background(
-                                                    Color.white.opacity(0.05)
-                                                        .blur(radius: 6)
-                                                )
-                                                .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
-                                        )
+                                        .aeroSurface(cornerRadius: 20)
                                         // ♿ VoiceOver: Tarjeta como un solo elemento
                                         .accessibilityElement(children: .combine)
                                         .accessibilityLabel(
@@ -124,7 +116,7 @@ struct MyCropsView: View {
         }
         .navigationTitle(
             Text(LocalizationHelper.shared.localized("menu_my_crops"))
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
         )
         .onAppear {
             loadUserCollections()

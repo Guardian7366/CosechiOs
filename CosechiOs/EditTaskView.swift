@@ -31,7 +31,7 @@ struct EditTaskView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(LocalizationHelper.shared.localized("task_info_section"))
                                     .font(.headline)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                 TextField(LocalizationHelper.shared.localized("task_title"), text: $title)
                                     .aeroTextField()
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_title")))
@@ -46,14 +46,14 @@ struct EditTaskView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(LocalizationHelper.shared.localized("task_schedule_section"))
                                     .font(.headline)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                 DatePicker(LocalizationHelper.shared.localized("task_due_date"),
                                            selection: $dueDate,
                                            displayedComponents: [.date, .hourAndMinute])
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_due_date")))
                                 Toggle(LocalizationHelper.shared.localized("task_reminder"), isOn: $reminder)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_reminder")))
                             }
                         }
@@ -63,7 +63,7 @@ struct EditTaskView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(LocalizationHelper.shared.localized("task_repeat_section"))
                                     .font(.headline)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                 Picker(LocalizationHelper.shared.localized("task_repeat"), selection: $recurrence) {
                                     Text(LocalizationHelper.shared.localized("repeat_none")).tag("none")
                                     Text(LocalizationHelper.shared.localized("repeat_daily")).tag("daily")
@@ -74,13 +74,13 @@ struct EditTaskView: View {
                                 .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_repeat")))
 
                                 Toggle(LocalizationHelper.shared.localized("task_remember_days_before"), isOn: $useRelative)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AeroPalette.textPrimary)
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_remember_days_before")))
 
                                 if useRelative {
                                     Stepper(value: $relativeDays, in: 0...30) {
                                         Text("\(LocalizationHelper.shared.localized("task_days_before")) \(relativeDays)")
-                                            .foregroundColor(.white)
+                                            .foregroundColor(AeroPalette.textPrimary)
                                     }
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_days_before")))
                                 }
@@ -93,7 +93,7 @@ struct EditTaskView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(LocalizationHelper.shared.localized("task_associated_crop"))
                                         .font(.headline)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AeroPalette.textPrimary)
                                     Text(LocalizationHelper.shared.localized(crop.name ?? "crop_default"))
                                         .foregroundColor(.secondary)
                                         .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_associated_crop")))

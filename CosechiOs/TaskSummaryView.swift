@@ -31,7 +31,7 @@ struct TaskSummaryView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("task_summary_title")
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(AeroPalette.textPrimary)
                 .accessibilityLabel(LocalizationHelper.shared.localized("task_summary_title"))
 
             HStack {
@@ -46,15 +46,7 @@ struct TaskSummaryView: View {
             .font(.subheadline).bold()
         }
         .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.08))
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
-                )
-        )
-        .shadow(color: Color.black.opacity(0.15), radius: 5, x: 0, y: 2)
+        .aeroSurface()
         .accessibilityElement(children: .combine)
         .accessibilityHint(LocalizationHelper.shared.localized("task_summary_hint"))
     }
