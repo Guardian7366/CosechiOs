@@ -329,6 +329,21 @@ struct UserProfileView: View {
                         Spacer()
                     }
                 }
+
+                Button(role: .destructive) {
+                    appState.isAuthenticated = false
+                    appState.currentUserID = nil
+                    appState.selectedTab = .dashboard
+                } label: {
+                    HStack {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .foregroundColor(.red)
+                        Text(LocalizedStringKey("logout"))
+                            .foregroundColor(.red)
+                        Spacer()
+                    }
+                }
+                .accessibilityLabel(Text("logout"))
             }
         }
     }

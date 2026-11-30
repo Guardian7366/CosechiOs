@@ -550,3 +550,8 @@
 "recommendations_reason_frost_risk" = "Frost is forecast and this crop is frost-sensitive.";
 "recommendations_reason_frost_ok" = "Tolerates the forecast frost.";
 "recommendations_reason_heat_risk" = "Extreme heat is forecast and it doesn’t handle it well.";
+
+// Barra de pestañas
+"tab_tasks" = "Tasks";
+"tasks_view_calendar" = "Calendar";
+"tasks_view_list" = "List";

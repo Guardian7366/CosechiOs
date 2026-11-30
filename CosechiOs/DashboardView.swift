@@ -95,7 +95,7 @@ struct DashboardView: View {
                             // Etiqueta accesible (usa clave que ya tienes para consistencia)
                             .accessibilityLabel(Text(LocalizationHelper.shared.localized("dashboard_action_add_task")))
                             
-                            NavigationLink(destination: UserProfileView()) {
+                            Button { appState.selectedTab = .profile } label: {
                                 Image(systemName: "person.crop.circle")
                             }
                             .accessibilityLabel(Text(LocalizationHelper.shared.localized("dashboard_action_profile")))
@@ -271,9 +271,10 @@ struct DashboardView: View {
                 NavigationLink(destination: MyCropsView().environment(\.managedObjectContext, viewContext)) {
                     QuickActionButton(icon: "tray.full.fill", titleKey: "dashboard_action_my_crops", color: .teal)
                 }
-                NavigationLink(destination: UserProfileView().environmentObject(appState)) {
+                Button { appState.selectedTab = .profile } label: {
                     QuickActionButton(icon: "person.crop.circle.fill", titleKey: "dashboard_action_profile", color: .orange)
                 }
+                .buttonStyle(.plain)
                 NavigationLink(destination: StatisticsView().environment(\.managedObjectContext, viewContext).environmentObject(appState)) {
                     QuickActionButton(icon: "chart.bar.fill", titleKey: "dashboard_action_statistics", color: .purple)
                 }

@@ -3,7 +3,13 @@ import SwiftUI
 import UserNotifications
 import CoreData
 
+/// Pestañas principales de la barra inferior (MainMenuView).
+enum MainTab: Hashable {
+    case dashboard, myCrops, explore, tasks, profile
+}
+
 final class AppState: ObservableObject {
+    @Published var selectedTab: MainTab = .dashboard
     @Published var currentUserID: UUID?
     @Published var isAuthenticated: Bool = false
     @Published var appLanguage: String = UserDefaults.standard.string(forKey: "appLanguage") ?? "es" {
