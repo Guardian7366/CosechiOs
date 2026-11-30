@@ -82,8 +82,8 @@ struct MenuCardView: View {
                         .fill(
                             LinearGradient(
                                 gradient: Gradient(colors: [
-                                    Color(hex: "00D4FF"),
-                                    Color(hex: "00C37A")
+                                    AeroPalette.buttonEnd,
+                                    AeroPalette.mint
                                 ]),
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing

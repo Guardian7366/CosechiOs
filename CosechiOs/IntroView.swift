@@ -11,7 +11,7 @@ struct IntroView: View {
             NavigationStack {
                 ZStack {
                     // 🌿 Fondo de bienvenida
-                    AssetBackground(AssetName.welcomeBackground)
+                    AssetBackground(AssetName.welcomeBackground, scrim: AeroPalette.imageScrim)
                     
                     VStack(spacing: 24) {
                         Spacer()
@@ -25,16 +25,16 @@ struct IntroView: View {
 
                         // Título y subtítulo localizados
                         Text(LocalizedStringKey("intro_title"))
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
+                            .font(AeroFont.largeTitle)
                             .multilineTextAlignment(.center)
-                            .foregroundColor(.white)
+                            .foregroundColor(AeroPalette.onImage)
                             .shadow(radius: 3)
                             .accessibilityAddTraits(.isHeader)
 
                         Text(LocalizedStringKey("intro_subtitle"))
-                            .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.9))
+                            .font(AeroFont.body)
+                            .foregroundColor(AeroPalette.onImage.opacity(0.92))
+                            .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal)
 
@@ -43,35 +43,16 @@ struct IntroView: View {
                         // Botón de registro
                         NavigationLink(destination: RegisterView()) {
                             Text(LocalizedStringKey("register"))
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color(hex: "00C9FF"),
-                                            Color(hex: "92FE9D")
-                                        ]),
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                                .foregroundColor(.white)
-                                .cornerRadius(12)
-                                .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
                         }
+                        .buttonStyle(.aeroPrimary)
                         .padding(.horizontal)
                         .accessibilityLabel(Text("register"))
 
                         // Botón de login
                         NavigationLink(destination: LoginView()) {
                             Text(LocalizedStringKey("login"))
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.white.opacity(0.9))
-                                .foregroundColor(.black)
-                                .cornerRadius(12)
-                                .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
                         }
+                        .buttonStyle(.aeroSecondary)
                         .padding(.horizontal)
                         .accessibilityLabel(Text("login"))
                         

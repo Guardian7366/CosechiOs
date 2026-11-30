@@ -13,7 +13,7 @@ struct LoginView: View {
     var body: some View {
         ZStack {
             // 🌈 Fondo de bienvenida
-            AssetBackground(AssetName.welcomeBackground)
+            AssetBackground(AssetName.welcomeBackground, scrim: AeroPalette.imageScrim)
 
             // ✨ Círculos difusos
             ZStack {
@@ -42,8 +42,8 @@ struct LoginView: View {
                 Spacer().frame(height: 80)
 
                 Text("login_title")
-                    .font(.largeTitle).bold()
-                    .foregroundColor(.white)
+                    .font(AeroFont.largeTitle)
+                    .foregroundColor(AeroPalette.onImage)
                     .shadow(radius: 3)
 
                 // Email
@@ -64,8 +64,10 @@ struct LoginView: View {
                 // Errores
                 if let error = errorMessage {
                     Text(error)
-                        .foregroundColor(.red)
-                        .font(.caption)
+                        .foregroundColor(AeroPalette.danger)
+                        .font(AeroFont.caption)
+                        .padding(8)
+                        .background(AeroPalette.fieldFill, in: RoundedRectangle(cornerRadius: AeroMetrics.controlRadius, style: .continuous))
                         .accessibilityLabel("error_message")
                         .accessibilityHint(error)
                 }
@@ -81,23 +83,9 @@ struct LoginView: View {
                             .accessibilityHint(Text("a11y_processing_login"))
                     } else {
                         Text("login_button")
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(
-                                    gradient: Gradient(colors: [
-                                        Color(hex: "F7971E"),
-                                        Color(hex: "FFD200")
-                                    ]),
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                            .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 3)
                     }
                 }
+                .buttonStyle(.aeroPrimary)
                 .disabled(isLoading)
                 .accessibilityLabel("login_button")
                 .accessibilityHint(Text("a11y_login_hint"))

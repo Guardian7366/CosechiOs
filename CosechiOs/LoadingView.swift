@@ -89,7 +89,7 @@ struct LoadingView: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.12)).frame(height: 10)
+                    Capsule().fill(AeroPalette.track).frame(height: 10)
                     Capsule()
                         .fill(
                             LinearGradient(
