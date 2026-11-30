@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verificar catálogo de assets
+        run: python3 scripts/check_assets.py
+
       - name: Versión de Xcode
         run: |
           # Se usa el Xcode por defecto del runner: su simulador ya viene instalado

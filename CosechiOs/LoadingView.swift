@@ -15,7 +15,7 @@ struct LoadingView: View {
         NavigationStack {
             ZStack {
                 // 🚀 Fondo manual aquí
-                theme.bgGradient.ignoresSafeArea()
+                AssetBackground(AssetName.launchBackground)
                 BubbleOverlay().opacity(theme.variant == .neon ? 0.12 : 0.06).ignoresSafeArea()
                 VStack(spacing: 20) {
                     Spacer()
@@ -23,33 +23,12 @@ struct LoadingView: View {
                     // Logo
                     GlassCard {
                         VStack(spacing: 12) {
-                            ZStack {
-                                Circle()
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                theme.primaryStart.opacity(0.25),
-                                                theme.primaryEnd.opacity(0.15)
-                                            ]),
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                    .frame(width: 160, height: 160)
-                                    .shadow(color: Color.black.opacity(0.15), radius: 10, x: 0, y: 4)
-
-                                Image(systemName: "leaf.fill")
-                                    .renderingMode(.template)
-                                    .aeroIconStyle(size: 104)
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [theme.primaryStart, theme.primaryEnd]),
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                    .shadow(color: theme.primaryStart.opacity(0.25), radius: 8, x: 0, y: 4)
-                            }
+                            Image(AssetName.logo)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 160, height: 160)
+                                .shadow(color: Color.black.opacity(0.15), radius: 10, x: 0, y: 4)
+                                .accessibilityHidden(true)
 
                             Text(LocalizedStringKey("app_name"))
                                 .font(.headline)

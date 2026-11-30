@@ -173,16 +173,13 @@ extension CropDetailView {
                 .padding(.bottom, 4)
                 .accessibilityLabel(Text(localizedName())) // 👈 describe la imagen
         } else {
-            ZStack {
-                Color.green.opacity(0.3)
-                Image(systemName: "leaf.fill")
-                    .font(.system(size: 60))
-                    .foregroundColor(.white)
-                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_image_placeholder")))
-            }
-            .frame(height: 220)
-            .cornerRadius(16)
-            .shadow(radius: 4)
+            Image(AssetName.cropPlaceholder)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 220)
+                .cornerRadius(16)
+                .shadow(radius: 4)
+                .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_image_placeholder")))
             .padding(.bottom, 4)
         }
     }

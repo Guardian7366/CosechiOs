@@ -580,3 +580,7 @@
 "sowing_expected_harvest" = "Estimated harvest";
 "sowing_tasks_progress" = "%d of %d tasks completed";
 "sowing_replan" = "Change date";
+
+/* Estados vacíos (assets) */
+"explore_no_results" = "No crops match your search";
+"tasks_list_empty" = "You have no tasks here yet";

@@ -34,10 +34,17 @@ struct RecommendedCropsView: View {
                             .padding()
                             .accessibilityLabel(Text(LocalizationHelper.shared.localized("loading")))
                     } else if recommendations.isEmpty {
-                        Text(LocalizationHelper.shared.localized("recommendations_no_results"))
-                            .foregroundColor(.secondary)
-                            .padding()
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("recommendations_no_results")))
+                        VStack(spacing: 8) {
+                            Image(AssetName.emptyRecommendations)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 200, maxHeight: 200)
+                                .accessibilityHidden(true)
+                            Text(LocalizationHelper.shared.localized("recommendations_no_results"))
+                                .foregroundColor(.secondary)
+                                .accessibilityLabel(Text(LocalizationHelper.shared.localized("recommendations_no_results")))
+                        }
+                        .padding()
                     } else {
                         // ✅ Cards en stack vertical
                         LazyVStack(spacing: 14) {
@@ -212,14 +219,11 @@ private struct RecommendationCard: View {
                         .cornerRadius(10)
                         .accessibilityLabel(Text(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default")))
                 } else {
-                    ZStack {
-                        Color.green.opacity(0.25)
-                        Image(systemName: "leaf.fill")
-                            .foregroundColor(.white)
-                            .font(.title2)
-                    }
-                    .frame(width: 72, height: 72)
-                    .cornerRadius(10)
+                    Image(AssetName.cropPlaceholder)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 72, height: 72)
+                        .cornerRadius(10)
                     .accessibilityHidden(true) // decorativo
                 }
 

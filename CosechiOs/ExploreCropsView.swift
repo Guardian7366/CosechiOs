@@ -49,6 +49,21 @@ struct ExploreCropsView: View {
 
                     let gridColumns: [GridItem] = Array(repeating: GridItem(.fixed(itemWidth), spacing: interItemSpacing), count: columnsCount)
 
+                    if filteredCrops.isEmpty {
+                        VStack(spacing: 8) {
+                            Image(AssetName.emptySearch)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 200, maxHeight: 200)
+                                .accessibilityHidden(true)
+                            Text("explore_no_results")
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 24)
+                    }
+
                     LazyVGrid(columns: gridColumns, spacing: interItemSpacing) {
                         ForEach(filteredCrops, id: \.objectID) { crop in
                             NavigationLink(destination: CropDetailView(crop: crop)
@@ -173,15 +188,11 @@ private struct CropCardView: View {
                         .cornerRadius(10)
                         .accessibilityHidden(true)
                 } else {
-                    ZStack {
-                        Color.blue.opacity(0.25)
-                        Image(systemName: "leaf.fill")
-                            .font(.system(size: 40))
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.5), radius: 3, x: 0, y: 1)
-                    }
-                    .frame(height: 110)
-                    .cornerRadius(10)
+                    Image(AssetName.cropPlaceholder)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 110)
+                        .cornerRadius(10)
                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_image_placeholder")))
                 }
 
