@@ -45,19 +45,21 @@ struct MainMenuView: View {
 
 /// Pestaña "Tareas": reutiliza el calendario y la lista completa, que antes eran dos entradas del menú.
 struct TasksTabView: View {
-    private enum Mode: Hashable { case calendar, list }
+    private enum Mode: Hashable { case calendar, sowing, list }
     @State private var mode: Mode = .calendar
 
     var body: some View {
         Group {
             switch mode {
             case .calendar: TaskCalendarView()
+            case .sowing: SowingCalendarView()
             case .list: TaskListView()
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             Picker("tab_tasks", selection: $mode) {
                 Text("tasks_view_calendar").tag(Mode.calendar)
+                Text("tasks_view_sowing").tag(Mode.sowing)
                 Text("tasks_view_list").tag(Mode.list)
             }
             .pickerStyle(.segmented)

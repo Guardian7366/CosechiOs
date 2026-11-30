@@ -554,4 +554,29 @@
 // Barra de pestañas
 "tab_tasks" = "Tasks";
 "tasks_view_calendar" = "Calendar";
+"tasks_view_sowing" = "Sowing";
 "tasks_view_list" = "List";
+
+/* Sowing calendar */
+"menu_sowing_calendar" = "Sowing calendar";
+"sowing_plan_button" = "Plan sowing";
+"sowing_plan_title" = "Sowing calendar";
+"sowing_date_section" = "Sowing date";
+"sowing_date_label" = "Sowing";
+"sowing_in_season" = "Good time to sow this crop.";
+"sowing_out_of_season" = "Outside its recommended season.";
+"sowing_use_suggested" = "Use suggested date: %@";
+"sowing_preview_section" = "Tasks that will be created";
+"sowing_replace_note" = "One task with a reminder is created per stage. If a calendar already existed, its pending tasks are replaced; completed ones are kept.";
+"sowing_no_steps" = "This crop has no stages defined.";
+"sowing_generate" = "Generate";
+"sowing_task_title" = "%@: %@";
+"sowing_error_no_user" = "Sign in to create the calendar.";
+"sowing_error_generic" = "The calendar could not be created. Please try again.";
+"sowing_calendar_empty" = "You have no crops yet. Add one from Explore crops to plan its sowing.";
+"sowing_calendar_planned" = "Planned sowings";
+"sowing_calendar_unplanned" = "Not planned yet";
+"sowing_plan_for" = "Plan sowing for %@";
+"sowing_expected_harvest" = "Estimated harvest";
+"sowing_tasks_progress" = "%d of %d tasks completed";
+"sowing_replan" = "Change date";

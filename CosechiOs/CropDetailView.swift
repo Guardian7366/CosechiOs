@@ -15,6 +15,7 @@ struct CropDetailView: View {
 
     @State private var isInCollection = false
     @State private var showingTaskSheet = false
+    @State private var showingSowingSheet = false
     @State private var stepProgress: [UUID: Bool] = [:]
     @State private var seasonalTipSent = false
 
@@ -76,6 +77,11 @@ struct CropDetailView: View {
         .onAppear { onAppearActions() }
         .sheet(isPresented: $showingTaskSheet) {
             AddTaskView(crop: crop)
+                .environment(\.managedObjectContext, viewContext)
+                .environmentObject(appState)
+        }
+        .sheet(isPresented: $showingSowingSheet) {
+            SowingPlanSheet(crop: crop)
                 .environment(\.managedObjectContext, viewContext)
                 .environmentObject(appState)
         }
@@ -220,6 +226,13 @@ extension CropDetailView {
         .tint(isInCollection ? .red : .green)
 
         if isInCollection {
+            Button { showingSowingSheet = true } label: {
+                Label(LocalizationHelper.shared.localized("sowing_plan_button"), systemImage: "calendar.badge.clock")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.orange)
+
             Button { showingTaskSheet = true } label: {
                 Label(LocalizationHelper.shared.localized("crop_add_task"), systemImage: "calendar.badge.plus")
                     .frame(maxWidth: .infinity)

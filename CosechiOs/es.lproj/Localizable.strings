@@ -554,4 +554,29 @@
 // Barra de pestañas
 "tab_tasks" = "Tareas";
 "tasks_view_calendar" = "Calendario";
+"tasks_view_sowing" = "Siembra";
 "tasks_view_list" = "Lista";
+
+/* Calendario de siembra */
+"menu_sowing_calendar" = "Calendario de siembra";
+"sowing_plan_button" = "Planificar siembra";
+"sowing_plan_title" = "Calendario de siembra";
+"sowing_date_section" = "Fecha de siembra";
+"sowing_date_label" = "Siembra";
+"sowing_in_season" = "Buena época para sembrar este cultivo.";
+"sowing_out_of_season" = "Fuera de su temporada recomendada.";
+"sowing_use_suggested" = "Usar fecha sugerida: %@";
+"sowing_preview_section" = "Tareas que se crearán";
+"sowing_replace_note" = "Se crea una tarea con recordatorio por etapa. Si ya había un calendario, se reemplazan sus tareas pendientes; las completadas se conservan.";
+"sowing_no_steps" = "Este cultivo no tiene etapas definidas.";
+"sowing_generate" = "Generar";
+"sowing_task_title" = "%@: %@";
+"sowing_error_no_user" = "Inicia sesión para crear el calendario.";
+"sowing_error_generic" = "No se pudo crear el calendario. Inténtalo de nuevo.";
+"sowing_calendar_empty" = "Aún no tienes cultivos. Añade uno desde Explorar cultivos para planificar su siembra.";
+"sowing_calendar_planned" = "Siembras planificadas";
+"sowing_calendar_unplanned" = "Sin planificar";
+"sowing_plan_for" = "Planificar siembra de %@";
+"sowing_expected_harvest" = "Cosecha estimada";
+"sowing_tasks_progress" = "%d de %d tareas completadas";
+"sowing_replan" = "Cambiar fecha";
