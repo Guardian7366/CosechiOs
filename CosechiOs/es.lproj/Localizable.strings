@@ -551,6 +551,12 @@
 "recommendations_reason_frost_ok" = "Tolera las heladas previstas.";
 "recommendations_reason_heat_risk" = "Se prevé calor extremo y no lo soporta bien.";
 
+// Barra de pestañas
+"tab_tasks" = "Tareas";
+"tasks_view_calendar" = "Calendario";
+"tasks_view_sowing" = "Siembra";
+"tasks_view_list" = "Lista";
+
 /* Calendario de siembra */
 "menu_sowing_calendar" = "Calendario de siembra";
 "sowing_plan_button" = "Planificar siembra";

@@ -551,6 +551,12 @@
 "recommendations_reason_frost_ok" = "Tolerates the forecast frost.";
 "recommendations_reason_heat_risk" = "Extreme heat is forecast and it doesn’t handle it well.";
 
+// Barra de pestañas
+"tab_tasks" = "Tasks";
+"tasks_view_calendar" = "Calendar";
+"tasks_view_sowing" = "Sowing";
+"tasks_view_list" = "List";
+
 /* Sowing calendar */
 "menu_sowing_calendar" = "Sowing calendar";
 "sowing_plan_button" = "Plan sowing";

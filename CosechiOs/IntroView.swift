@@ -4,10 +4,11 @@ struct IntroView: View {
     @EnvironmentObject var appState: AppState
     
     var body: some View {
-        NavigationStack {
-            if appState.isAuthenticated {
-                MainMenuView()
-            } else {
+        if appState.isAuthenticated {
+            // La barra de pestañas gestiona sus propias NavigationStack por pestaña.
+            MainMenuView()
+        } else {
+            NavigationStack {
                 ZStack {
                     // 🌿 Fondo degradante verde
                     LinearGradient(

@@ -14,93 +14,58 @@ struct MainMenuView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                // 🌈 Fondo frutiger degradante
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color(hex: "43CEA2"), // verde aqua
-                        Color(hex: "185A9D")  // azul profundo
-                    ]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+        TabView(selection: $appState.selectedTab) {
+            // Dashboard y Perfil ya incluyen su propia NavigationStack.
+            DashboardView()
+                .tabItem { Label("dashboard_title", systemImage: "speedometer") }
+                .tag(MainTab.dashboard)
 
-                // ✨ Overlay burbujas suaves
-                BubbleOverlay()
-                    .opacity(0.08)
+            NavigationStack { MyCropsView() }
+                .tabItem { Label("menu_my_crops", systemImage: "leaf.fill") }
+                .tag(MainTab.myCrops)
 
-                // 📋 Lista con tarjetas
-                ScrollView {
-                    VStack(spacing: 16) {
-                        NavigationLink(destination: DashboardView()) {
-                            MenuCardView(icon: "speedometer", title: "dashboard_title")
-                        }
-                        .accessibilityLabel(Text("dashboard_title"))
-                        .accessibilityAddTraits(.isButton)
+            NavigationStack { ExploreCropsView() }
+                .tabItem { Label("menu_explore", systemImage: "book.fill") }
+                .tag(MainTab.explore)
 
-                        NavigationLink(destination: MyCropsView()) {
-                            MenuCardView(icon: "leaf.fill", title: "menu_my_crops")
-                        }
-                        .accessibilityLabel(Text("menu_my_crops"))
-                        .accessibilityAddTraits(.isButton)
+            NavigationStack { TasksTabView() }
+                .tabItem { Label("tab_tasks", systemImage: "checklist") }
+                .tag(MainTab.tasks)
 
-                        NavigationLink(destination: ExploreCropsView()) {
-                            MenuCardView(icon: "book.fill", title: "menu_explore")
-                        }
-                        .accessibilityLabel(Text("menu_explore"))
-                        .accessibilityAddTraits(.isButton)
+            UserProfileView()
+                .tabItem { Label("menu_profile", systemImage: "person.circle") }
+                .tag(MainTab.profile)
+        }
+        // La barra de navegación de cada pestaña es la de su propia NavigationStack;
+        // se oculta la de la pila exterior (Loading/Intro) para no duplicarla.
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+    }
+}
 
-                        NavigationLink(destination: TaskCalendarView()) {
-                            MenuCardView(icon: "calendar", title: "menu_tasks")
-                        }
-                        .accessibilityLabel(Text("menu_tasks"))
-                        .accessibilityAddTraits(.isButton)
+/// Pestaña "Tareas": reutiliza el calendario y la lista completa, que antes eran dos entradas del menú.
+struct TasksTabView: View {
+    private enum Mode: Hashable { case calendar, sowing, list }
+    @State private var mode: Mode = .calendar
 
-                        NavigationLink(destination: SowingCalendarView()) {
-                            MenuCardView(icon: "calendar.badge.clock", title: "menu_sowing_calendar")
-                        }
-                        .accessibilityLabel(Text("menu_sowing_calendar"))
-                        .accessibilityAddTraits(.isButton)
-
-                        NavigationLink(destination: TaskListView()) {
-                            MenuCardView(icon: "checklist", title: "menu_all_tasks")
-                        }
-                        .accessibilityLabel(Text("menu_all_tasks"))
-                        .accessibilityAddTraits(.isButton)
-
-                        NavigationLink(destination: UserProfileView()) {
-                            MenuCardView(icon: "person.circle", title: "menu_profile")
-                        }
-                        .accessibilityLabel(Text("menu_profile"))
-                        .accessibilityAddTraits(.isButton)
-
-                        Button(role: .destructive) {
-                            appState.isAuthenticated = false
-                            appState.currentUserID = nil
-                        } label: {
-                            GlassCard {
-                                HStack {
-                                    Image(systemName: "rectangle.portrait.and.arrow.right")
-                                        .foregroundColor(.red)
-                                        .font(.title3)
-                                    Text("logout")
-                                        .font(.body).bold()
-                                        .foregroundColor(.red)
-                                    Spacer()
-                                }
-                            }
-                        }
-                        .accessibilityLabel(Text("logout"))
-                        .accessibilityAddTraits(.isButton)
-                    }
-                    .padding(.horizontal)
-                    .padding(.vertical, 24)
-                }
+    var body: some View {
+        Group {
+            switch mode {
+            case .calendar: TaskCalendarView()
+            case .sowing: SowingCalendarView()
+            case .list: TaskListView()
             }
-            .navigationTitle("app_name")
-            .navigationBarBackButtonHidden(true) // 👈 elimina el botón "<"
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Picker("tab_tasks", selection: $mode) {
+                Text("tasks_view_calendar").tag(Mode.calendar)
+                Text("tasks_view_sowing").tag(Mode.sowing)
+                Text("tasks_view_list").tag(Mode.list)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial)
         }
     }
 }
