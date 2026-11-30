@@ -17,14 +17,10 @@ public struct CropRecommendation: Identifiable {
 
 public struct RecommendationHelper {
     /// Devuelve estación simple: "spring","summer","autumn","winter"
-    public static func currentSeasonKey(date: Date = Date()) -> String {
+    /// Con `latitude` se respeta el hemisferio (en el sur las estaciones están invertidas).
+    public static func currentSeasonKey(date: Date = Date(), latitude: Double? = nil) -> String {
         let month = Calendar.current.component(.month, from: date)
-        switch month {
-        case 3...5: return "spring"
-        case 6...8: return "summer"
-        case 9...11: return "autumn"
-        default: return "winter"
-        }
+        return ClimateScoring.seasonKey(month: month, latitude: latitude)
     }
 
     private static let seasonMatchMap: [String: [String]] = [
@@ -69,15 +65,15 @@ public struct RecommendationHelper {
     /// Thread-safe: toda la lectura de Core Data se ejecuta en la cola propia del contexto.
     /// Los `Crop` devueltos pertenecen a `context`: úsalos solo en la cola de ese contexto
     /// (para `viewContext`, el hilo principal).
-    public static func recommendCrops(context: NSManagedObjectContext, forUserID: UUID?, maxResults: Int = 8) -> [CropRecommendation] {
+    public static func recommendCrops(context: NSManagedObjectContext, forUserID: UUID?, maxResults: Int = 8, climate: ClimateContext? = nil) -> [CropRecommendation] {
         var result: [CropRecommendation] = []
         context.performAndWait {
-            result = computeRecommendations(context: context, forUserID: forUserID, maxResults: maxResults)
+            result = computeRecommendations(context: context, forUserID: forUserID, maxResults: maxResults, climate: climate)
         }
         return result
     }
 
-    private static func computeRecommendations(context: NSManagedObjectContext, forUserID: UUID?, maxResults: Int) -> [CropRecommendation] {
+    private static func computeRecommendations(context: NSManagedObjectContext, forUserID: UUID?, maxResults: Int, climate: ClimateContext?) -> [CropRecommendation] {
         do {
             let cr: NSFetchRequest<Crop> = Crop.fetchRequest()
             cr.sortDescriptors = [NSSortDescriptor(keyPath: \Crop.name, ascending: true)]
@@ -101,7 +97,7 @@ public struct RecommendationHelper {
                 }
             }
 
-            let seasonKey = currentSeasonKey()
+            let seasonKey = currentSeasonKey(latitude: climate?.latitude)
             var recommendations: [CropRecommendation] = []
 
             for c in crops {
@@ -135,6 +131,17 @@ public struct RecommendationHelper {
 
                 if let desc = c.cropDescription, !desc.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     score += 2
+                }
+
+                // Clima real (solo si el usuario dio ubicación y hubo respuesta del servicio de clima).
+                if let weather = climate?.weather {
+                    let fit = ClimateScoring.evaluate(
+                        tempRange: ClimateScoring.parseTempRange(c.info?.temperatureRange),
+                        climateKey: c.info?.climate,
+                        weather: weather
+                    )
+                    score += fit.scoreDelta
+                    reasons.append(contentsOf: fit.reasons.map(climateReasonText))
                 }
 
                 score += Double.random(in: 0..<4)
@@ -177,6 +184,18 @@ public struct RecommendationHelper {
         try context.save()
         NotificationCenter.default.post(name: .userCollectionsChanged, object: nil)
         return true
+    }
+
+    private static func climateReasonText(_ reason: ClimateFit.Reason) -> String {
+        func t(_ key: String) -> String { LocalizationHelper.shared.localized(key) }
+        switch reason {
+        case .tempInRange(let avg): return String(format: t("recommendations_reason_temp_ok"), avg)
+        case .tempNearRange(let avg): return String(format: t("recommendations_reason_temp_near"), avg)
+        case .tempOutOfRange(let avg): return String(format: t("recommendations_reason_temp_bad"), avg)
+        case .frostRisk: return t("recommendations_reason_frost_risk")
+        case .frostTolerant: return t("recommendations_reason_frost_ok")
+        case .heatRisk: return t("recommendations_reason_heat_risk")
+        }
     }
 
     private static func seasonDisplayNameForKey(_ key: String) -> String {

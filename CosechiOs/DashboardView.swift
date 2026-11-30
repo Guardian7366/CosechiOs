@@ -651,7 +651,8 @@ struct DashboardView: View {
         let recs = RecommendationHelper.recommendCrops(
             context: viewContext,
             forUserID: appState.currentUserID,
-            maxResults: 8
+            maxResults: 8,
+            climate: ClimateCache.load() // último clima conocido (nil si el usuario no dio ubicación)
         )
         recommendations = recs
         isLoadingRecommendations = false
