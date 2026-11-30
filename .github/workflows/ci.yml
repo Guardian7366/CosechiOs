@@ -44,6 +44,12 @@ jobs:
             -resultBundlePath build/Build.xcresult \
             CODE_SIGNING_ALLOWED=NO | tee build/xcodebuild-build.log | tail -n 80
 
+      - name: Errores de compilación
+        if: failure()
+        run: |
+          # El paso anterior solo muestra las últimas 80 líneas; aquí se extraen los errores.
+          grep -nE "error:" build/xcodebuild-build.log | sort -u | head -40 || true
+
       - name: Pruebas unitarias
         run: |
           set -o pipefail; mkdir -p build

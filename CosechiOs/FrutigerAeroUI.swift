@@ -192,10 +192,10 @@ public extension ButtonStyle where Self == AeroButtonStyle {
 }
 
 // MARK: - Superficie de tarjeta para contenido que no usa GlassCard
-public struct AeroSurface: ViewModifier {
+struct AeroSurface: ViewModifier {
     var cornerRadius: CGFloat
 
-    public func body(content: Content) -> some View {
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content.background(
             shape
@@ -207,9 +207,9 @@ public struct AeroSurface: ViewModifier {
     }
 }
 
-public extension View {
+extension View {
     /// Fondo de tarjeta claro/oscuro (mismo aspecto que `GlassCard`).
-    func aeroSurface(cornerRadius: CGFloat = AeroMetrics.cardRadius) -> some View {
+    func aeroSurface(cornerRadius: CGFloat = 14) -> some View {
         modifier(AeroSurface(cornerRadius: cornerRadius))
     }
 }

@@ -305,7 +305,7 @@ extension CropDetailView {
                     HStack(alignment: .top, spacing: 8) {
                         Button { toggleStep(step) } label: {
                             Image(systemName: stepProgress[stepID] == true ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(stepProgress[stepID] == true ? .green : AeroPalette.textPrimary.opacity(0.7))
+                                .foregroundColor(stepProgress[stepID] == true ? Color.green : AeroPalette.textPrimary.opacity(0.7))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(LocalizationHelper.shared.localized(step.title ?? "")))
