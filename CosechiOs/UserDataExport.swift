@@ -42,7 +42,7 @@ enum UserDataExport {
                  "crop": name(t.crop)]
             },
             "progressLogs": logs.map { l -> [String: Any] in
-                ["date": date(l.date), "category": text(l.category.map(displayName)), "note": text(l.note),
+                ["date": date(l.date), "category": text(l.category.map { displayName(ProgressCategory.normalizedKey($0)) }), "note": text(l.note),
                  "crop": name(l.crop)]
             },
             "collection": collections.map { c -> [String: Any] in

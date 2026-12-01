@@ -13,9 +13,9 @@ struct AddProgressLogView: View {
     @State private var note: String = ""
     @State private var image: UIImage?
     @State private var showImagePicker = false
-    @State private var category: String = "General"
+    @State private var category: String = ProgressCategory.defaultKey
 
-    let categories = ["General", "Riego", "Fertilización", "Plaga", "Cosecha"]
+    let categories = ProgressCategory.keys
 
     var body: some View {
         NavigationStack {
@@ -59,7 +59,7 @@ struct AddProgressLogView: View {
 
                                 Picker("progress_category", selection: $category) {
                                     ForEach(categories, id: \.self) { cat in
-                                        Text(cat).tag(cat)
+                                        Text(LocalizedStringKey(cat)).tag(cat)
                                     }
                                 }
                                 .pickerStyle(.menu)

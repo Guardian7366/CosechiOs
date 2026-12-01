@@ -23,7 +23,7 @@ struct ProgressLogHelper {
     static func editLog(_ log: ProgressLog, note: String?, image: UIImage?, category: String?, context: NSManagedObjectContext) {
         log.note = note
         log.category = category
-        log.date = Date() // actualizar fecha de última edición
+        // La fecha de la entrada no cambia al editarla: es cuándo ocurrió, y las estadísticas por fecha la usan.
         if let img = image, let data = img.jpegData(compressionQuality: 0.8) {
             log.imageData = data
         } else {
