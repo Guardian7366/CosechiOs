@@ -12,13 +12,13 @@ struct EditProgressLogView: View {
     @State private var showImagePicker = false
     @State private var category: String
 
-    let categories = ["progress_general", "progress_irrigation", "progress_fertilization", "progress_pest", "progress_harvest"]
+    let categories = ProgressCategory.keys
     var log: ProgressLog
 
     init(log: ProgressLog) {
         self.log = log
         _note = State(initialValue: log.note ?? "")
-        _category = State(initialValue: log.category ?? "progress_general")
+        _category = State(initialValue: ProgressCategory.normalizedKey(log.category))
         if let data = log.imageData, let ui = UIImage(data: data) {
             _image = State(initialValue: ui)
         } else {

@@ -365,7 +365,7 @@ extension CropDetailView {
                                 .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
 
                             if let categoryKey = log.category {
-                                Text(LocalizationHelper.shared.localized(categoryKey))
+                                Text(LocalizationHelper.shared.localized(ProgressCategory.normalizedKey(categoryKey)))
                                     .font(.caption2)
                                     .padding(4)
                                     .background(Color.blue.opacity(0.25))

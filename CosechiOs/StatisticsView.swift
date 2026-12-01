@@ -284,8 +284,11 @@ struct StatisticsView: View {
     private var completedCount: Int {
         userTasks.filter { $0.status == "completed" }.count
     }
+    /// Pendientes que aún no vencen. Las vencidas se cuentan aparte (antes salían en "Pendientes" y en
+    /// "Atrasadas" a la vez y el gráfico las sumaba dos veces).
     private var pendingCount: Int {
-        userTasks.filter { $0.status == "pending" }.count
+        let now = Date()
+        return userTasks.filter { ($0.status ?? "") != "completed" && !(($0.dueDate ?? now) < now) }.count
     }
     private var overdueCount: Int {
         let now = Date()
@@ -296,20 +299,21 @@ struct StatisticsView: View {
         let pct = Int((Double(completedCount) / Double(total)) * 100.0)
         return "\(pct)%"
     }
+    /// Notificaciones registradas por tipo (Tarea, Consejo…), con el nombre del tipo ya traducido.
     private var actionCounts: [String: Int] {
         var dict: [String: Int] = [:]
         for log in userNotifs {
-            if let type = log.type, type.hasPrefix("action:") {
-                let key = type.replacingOccurrences(of: "action:", with: "")
-                dict[key, default: 0] += 1
-            }
+            let type = log.type ?? "other"
+            let key = "history_type_\(type)"
+            let title = LocalizationHelper.shared.localized(key)
+            dict[title == key ? type.capitalized : title, default: 0] += 1
         }
         return dict
     }
     private var topCrops: [(name: String, count: Int, crop: Crop?)] {
         var map: [String: (Int, Crop?)] = [:]
         for log in userLogs {
-            let name = log.crop?.name ?? LocalizationHelper.shared.localized("crop_default")
+            let name = LocalizationHelper.shared.localized(log.crop?.name ?? "crop_default")
             map[name, default: (0, log.crop)] = (map[name, default: (0, nil)].0 + 1, map[name, default: (0, nil)].1 ?? log.crop)
         }
         return map.map { (name, pair) in (name, pair.0, pair.1) }
@@ -328,16 +332,15 @@ struct StatisticsView: View {
 
         csv += "TopCrops,Count\n"
         for item in topCrops.prefix(20) {
-            csv += "\(item.name),\(item.count)\n"
+            csv += "\(CSVFormat.field(item.name)),\(item.count)\n"
         }
 
         csv += "\nProgressLogDate,Crop,Note\n"
         let formatter = ISO8601DateFormatter()
         for log in logsInRange {
             let date = formatter.string(from: log.date ?? Date())
-            let crop = log.crop?.name ?? ""
-            let note = (log.note ?? "").replacingOccurrences(of: "\n", with: " ")
-            csv += "\(date),\(crop),\"\(note)\"\n"
+            let crop = log.crop?.name.map { LocalizationHelper.shared.localized($0) } ?? ""
+            csv += "\(date),\(CSVFormat.field(crop)),\(CSVFormat.field(log.note ?? ""))\n"
         }
 
         if let data = csv.data(using: .utf8) {
