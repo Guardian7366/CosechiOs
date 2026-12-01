@@ -38,9 +38,12 @@ struct StepProgressHelper {
     }
 
     /// Verifica si un step está completado
+    /// Solo lee: antes creaba y guardaba un StepProgress por paso cada vez que se abría un cultivo.
     static func isCompleted(_ step: Step, userID: UUID, context: NSManagedObjectContext) -> Bool {
-        let sp = getOrCreateProgress(for: step, userID: userID, context: context)
-        return sp.isCompleted
+        let fr: NSFetchRequest<StepProgress> = StepProgress.fetchRequest()
+        fr.predicate = NSPredicate(format: "user.userID == %@ AND step == %@ AND isCompleted == YES", userID as CVarArg, step)
+        fr.fetchLimit = 1
+        return ((try? context.count(for: fr)) ?? 0) > 0
     }
 }
 

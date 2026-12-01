@@ -10,7 +10,7 @@ struct ProgressLogHelper {
         log.date = Date()
         log.note = note
         log.category = category
-        if let img = image, let data = img.jpegData(compressionQuality: 0.8) {
+        if let img = image, let data = img.resizeTo(maxDimension: 1600).jpegData(compressionQuality: 0.8) {
             log.imageData = data
         }
         log.crop = crop
@@ -24,7 +24,7 @@ struct ProgressLogHelper {
         log.note = note
         log.category = category
         // La fecha de la entrada no cambia al editarla: es cuándo ocurrió, y las estadísticas por fecha la usan.
-        if let img = image, let data = img.jpegData(compressionQuality: 0.8) {
+        if let img = image, let data = img.resizeTo(maxDimension: 1600).jpegData(compressionQuality: 0.8) {
             log.imageData = data
         } else {
             log.imageData = nil

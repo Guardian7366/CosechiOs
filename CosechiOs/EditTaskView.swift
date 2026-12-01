@@ -116,6 +116,8 @@ struct EditTaskView: View {
                         saveChanges()
                         dismiss()
                     }
+                    // Igual que al crear: sin título no se puede guardar.
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("save")))
                     .accessibilityAddTraits(.isButton)
                 }
@@ -162,13 +164,17 @@ struct EditTaskView: View {
             t.recurrenceRule = recurrence
             t.relativeDays = Int16(useRelative ? Int16(relativeDays) : 0)
 
-            if reminder {
-                NotificationHelper.reschedule(for: t)
-            } else {
-                NotificationHelper.cancelNotification(for: t)
+            // Primero guardar; los avisos se programan con lo que quedó guardado.
+            do {
+                try viewContext.save()
+                if reminder {
+                    NotificationHelper.reschedule(for: t)
+                } else {
+                    NotificationHelper.cancelNotification(for: t)
+                }
+            } catch {
+                viewContext.rollback()
             }
-
-            do { try viewContext.save() } catch { viewContext.rollback() }
         }
     }
 }
