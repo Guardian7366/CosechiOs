@@ -606,3 +606,10 @@
 "history_type_other" = "Other";
 "history_time_label" = "Notification time";
 "profile_export_error" = "Could not export: %@";
+
+/* Borrar cuenta */
+"profile_delete_account" = "Delete account";
+"profile_delete_account_confirm" = "Delete your account?";
+"profile_delete_account_message" = "Your account, tasks, journal, collection and statistics will be erased from this device. This cannot be undone.";
+"profile_delete_account_action" = "Delete account and data";
+"profile_delete_account_error" = "Could not delete the account: %@";

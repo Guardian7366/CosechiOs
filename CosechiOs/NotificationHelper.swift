@@ -16,6 +16,10 @@ struct NotificationHelper {
 
     static func cancelNotification(for task: TaskEntity) {
         guard let taskID = task.taskID else { return }
+        cancelNotification(taskID: taskID)
+    }
+
+    static func cancelNotification(taskID: UUID) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(
             withIdentifiers: [taskID.uuidString, snoozeIdentifier(for: taskID)]
         )
