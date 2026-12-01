@@ -69,6 +69,7 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
 
         let id = response.notification.request.identifier
+        recordInHistory(response.notification)
 
         // iOS puede suspender la app en cuanto se llama a completionHandler: solo se llama
         // cuando la acción ya terminó de guardarse / programarse.
@@ -96,7 +97,15 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        recordInHistory(notification)
         completionHandler([.banner, .list, .sound])
+    }
+
+    /// Guarda la notificación en el historial (sin duplicar si ya estaba).
+    private func recordInHistory(_ notification: UNNotification) {
+        let item = NotificationLogHelper.delivered(from: notification)
+        let context = PersistenceController.shared.container.viewContext
+        context.perform { NotificationLogHelper.recordDelivered([item], context: context) }
     }
 
     /// El id puede ser el de la tarea o el de su notificación pospuesta ("<uuid>_snooze").

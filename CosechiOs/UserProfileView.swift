@@ -5,6 +5,7 @@ import SwiftUI
 import CoreData
 import UserNotifications
 import UIKit
+import UniformTypeIdentifiers
 
 struct UserProfileView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -30,6 +31,8 @@ struct UserProfileView: View {
 
     // UI / alerts
     @State private var showAlert = false
+    @State private var showExporter = false
+    @State private var exportDocument = JSONFileDocument(data: Data())
     @State private var alertMessage = ""
     @State private var showDeleteConfirm = false
 
@@ -103,6 +106,10 @@ struct UserProfileView: View {
                     }
                 }
             }
+            .fileExporter(isPresented: $showExporter,
+                          document: exportDocument,
+                          contentType: .json,
+                          defaultFilename: "cosechios-datos") { _ in }
             .alert(isPresented: $showAlert) {
                 Alert(
                     title: Text(LocalizedStringKey("alert_title")), // ✅ limpio
@@ -250,22 +257,6 @@ struct UserProfileView: View {
                             .aeroTextPrimary(theme)
                     }
 
-                    Toggle(isOn: Binding(
-                        get: { config?.notifyCrops ?? true },
-                        set: { updateConfig(\.notifyCrops, value: $0) }
-                    )) {
-                        Text(LocalizedStringKey("profile_notify_crops"))
-                            .aeroTextPrimary(theme)
-                    }
-
-                    Toggle(isOn: Binding(
-                        get: { config?.notifyTips ?? false },
-                        set: { updateConfig(\.notifyTips, value: $0) }
-                    )) {
-                        Text(LocalizedStringKey("profile_notify_tips"))
-                            .aeroTextPrimary(theme)
-                    }
-
                     NavigationLink(destination: NotificationHistoryView().environment(\.managedObjectContext, viewContext)) {
                         Text(LocalizedStringKey("profile_notifications_history"))
                             .aeroTextPrimary(theme)
@@ -317,8 +308,7 @@ struct UserProfileView: View {
                 }
 
                 Button {
-                    alertMessage = LocalizationHelper.shared.localized("profile_export")
-                    showAlert = true
+                    exportMyData()
                 } label: {
                     HStack {
                         Image(systemName: "square.and.arrow.up")
@@ -410,6 +400,18 @@ struct UserProfileView: View {
             self.config = cfg
             appState.appLanguage = cfg.language ?? appState.appLanguage
             UserDefaults.standard.set(cfg.language, forKey: "appLanguage")
+        }
+    }
+
+    /// Genera el JSON con los datos de esta cuenta y abre el selector para guardarlo.
+    private func exportMyData() {
+        guard let user = user else { return }
+        do {
+            exportDocument = JSONFileDocument(data: try UserDataExport.json(for: user))
+            showExporter = true
+        } catch {
+            alertMessage = String(format: LocalizationHelper.shared.localized("profile_export_error"), error.localizedDescription)
+            showAlert = true
         }
     }
 
