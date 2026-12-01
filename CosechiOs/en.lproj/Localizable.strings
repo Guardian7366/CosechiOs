@@ -594,3 +594,7 @@
 /* Lista de tareas */
 "task_section_overdue" = "Overdue";
 "task_section_no_date" = "No date";
+
+/* Almacén de datos */
+"store_reset_title" = "Database reset";
+"store_reset_message" = "The app database could not be opened and a new one was created. Your previous data was not deleted: it was saved in a backup copy on the device.";
