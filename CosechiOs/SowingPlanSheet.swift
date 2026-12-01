@@ -5,6 +5,8 @@ import SwiftUI
 import CoreData
 
 struct SowingPlanSheet: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     let crop: Crop
 
     @Environment(\.managedObjectContext) private var viewContext
@@ -17,7 +19,7 @@ struct SowingPlanSheet: View {
     /// Latitud conocida (si hay permiso de ubicación) para respetar el hemisferio; se lee una sola vez.
     @State private var latitude: Double?
 
-    private func t(_ key: String) -> String { LocalizationHelper.shared.localized(key) }
+    private func t(_ key: String) -> String { localization.localized(key) }
 
     private var stages: [SowingStage] { SowingCalendarHelper.stages(for: crop) }
     private var seasons: [String] { (crop.recommendedSeasons as? [String]) ?? [] }
@@ -73,11 +75,11 @@ struct SowingPlanSheet: View {
         switch fit {
         case .inSeason:
             Label(t("sowing_in_season"), systemImage: "checkmark.seal.fill")
-                .foregroundColor(.green)
+                .foregroundStyle(AeroPalette.textSuccess)
         case .outOfSeason:
             VStack(alignment: .leading, spacing: 6) {
                 Label(t("sowing_out_of_season"), systemImage: "exclamationmark.triangle.fill")
-                    .foregroundColor(.orange)
+                    .foregroundStyle(AeroPalette.textWarning)
                 if let suggested = SowingPlanner.nextSuitableDate(from: sowingDate, recommendedSeasons: seasons, latitude: latitude) {
                     Button(String(format: t("sowing_use_suggested"), suggested.appFormatted(date: .abbreviated, time: .omitted))) {
                         sowingDate = suggested

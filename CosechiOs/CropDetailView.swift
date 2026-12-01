@@ -9,6 +9,8 @@ extension Notification.Name {
 }
 
 struct CropDetailView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     let crop: Crop
     @EnvironmentObject var appState: AppState
     @Environment(\.managedObjectContext) private var viewContext
@@ -129,13 +131,13 @@ extension CropDetailView {
                }
 
                if let descKey = crop.cropDescription, !descKey.isEmpty {
-                   Text(LocalizationHelper.shared.localized(descKey))
+                   Text(localization.localized(descKey))
                        .font(.body)
                        .foregroundColor(AeroPalette.textPrimary.opacity(0.85))
                }
 
                if let catKey = crop.category {
-                   Text(LocalizationHelper.shared.localized(catKey))
+                   Text(localization.localized(catKey))
                        .font(.caption)
                        .padding(.vertical, 4)
                        .padding(.horizontal, 8)
@@ -145,7 +147,7 @@ extension CropDetailView {
                }
 
                if isRecommendedNow() {
-                   Text(LocalizationHelper.shared.localized("crop_recommended_now"))
+                   Text(localization.localized("crop_recommended_now"))
                        .font(.caption2)
                        .padding(6)
                        .background(Color.green.opacity(0.3))
@@ -155,32 +157,15 @@ extension CropDetailView {
            }
     }
     
-    @ViewBuilder private var imageHeaderSection: some View {
-        if let imageName = crop.imageName, !imageName.isEmpty, UIImage(named: imageName) != nil {
-            Image(imageName)
-                .resizable()
-                .scaledToFill()
-                .frame(height: 220) // altura grande
-                .clipped()
-                .cornerRadius(16)
-                .shadow(radius: 6)
-                .padding(.bottom, 4)
-                .accessibilityLabel(Text(localizedName())) // 👈 describe la imagen
-        } else {
-            Image(AssetName.cropPlaceholder)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 220)
-                .cornerRadius(16)
-                .shadow(radius: 4)
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_image_placeholder")))
+    private var imageHeaderSection: some View {
+        CropArtwork(crop: crop, height: 220, cornerRadius: 16)
+            .shadow(radius: 4)
             .padding(.bottom, 4)
-        }
     }
-    
+
     @ViewBuilder private var seasonsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizationHelper.shared.localized("crop_seasons"))
+            Text(localization.localized("crop_seasons"))
                 .font(.headline)
                 .foregroundColor(AeroPalette.textPrimary)
 
@@ -189,7 +174,7 @@ extension CropDetailView {
                     ForEach(stored, id: \.self) { s in
                         HStack {
                             Text(seasonEmoji(for: s))
-                            Text(LocalizationHelper.shared.localized(s))
+                            Text(localization.localized(s))
                                 .font(.subheadline)
                         }
                         .padding(6)
@@ -199,7 +184,7 @@ extension CropDetailView {
                     }
                 }
             } else {
-                Text(LocalizationHelper.shared.localized("crop_seasons_none"))
+                Text(localization.localized("crop_seasons_none"))
                     .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             }
         }
@@ -208,43 +193,44 @@ extension CropDetailView {
     @ViewBuilder private var collectionButtons: some View {
         Button(action: toggleCollection) {
             Label(
-                isInCollection ? LocalizationHelper.shared.localized("crop_remove_my") : LocalizationHelper.shared.localized("crop_add_my"),
+                isInCollection ? localization.localized("crop_remove_my") : localization.localized("crop_add_my"),
                 systemImage: isInCollection ? "minus.circle.fill" : "plus.circle.fill"
             )
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .tint(isInCollection ? .red : .green)
-        .accessibilityHint(Text(LocalizationHelper.shared.localized("crop_collection_hint")))
+        .accessibilityHint(Text(localization.localized("crop_collection_hint")))
 
         if isInCollection {
             Button { showingSowingSheet = true } label: {
-                Label(LocalizationHelper.shared.localized("sowing_plan_button"), systemImage: "calendar.badge.clock")
+                Label(localization.localized("sowing_plan_button"), systemImage: "calendar.badge.clock")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(.orange)
 
             Button { showingTaskSheet = true } label: {
-                Label(LocalizationHelper.shared.localized("crop_add_task"), systemImage: "calendar.badge.plus")
+                Label(localization.localized("crop_add_task"), systemImage: "calendar.badge.plus")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(.blue)
-            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_add_task")))
+            .accessibilityLabel(Text(localization.localized("crop_add_task")))
         }
     }
 
     @ViewBuilder private var tasksSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizationHelper.shared.localized("crop_tasks_title"))
+            Text(localization.localized("crop_tasks_title"))
                 .font(.headline)
                 .foregroundColor(AeroPalette.textPrimary)
 
             ForEach(filteredTasks) { task in
+                let title = SowingCalendarHelper.localizedText(for: task, using: localization).title ?? localization.localized("task_default")
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(task.title ?? LocalizationHelper.shared.localized("task_default"))
+                        Text(title)
                             .font(.subheadline)
                             .strikethrough(task.status == "completed")
                             .foregroundColor(AeroPalette.textPrimary)
@@ -256,23 +242,29 @@ extension CropDetailView {
                         }
                     }
                     .accessibilityElement(children: .combine) // 👈 une toda la fila como 1 elemento
-                    .accessibilityLabel(Text(task.title ?? LocalizationHelper.shared.localized("task_default")))
+                    .accessibilityLabel(Text(title))
                     .accessibilityValue(Text(task.status == "completed"
-                                             ? LocalizationHelper.shared.localized("task_completed")
-                                             : LocalizationHelper.shared.localized("task_pending")))
-                    .accessibilityHint(Text(LocalizationHelper.shared.localized("task_toggle_hint")))
+                                             ? localization.localized("task_completed")
+                                             : localization.localized("task_pending")))
+                    .accessibilityHint(Text(localization.localized("task_toggle_hint")))
                     
                     Spacer()
 
-                    if task.status == "pending" {
+                    if task.status != "completed" {
                         Button {
                             TaskHelper.completeTask(task, context: viewContext)
                         } label: {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(.green)
+                            Image(systemName: "circle")
+                                .font(.title3)
+                                .foregroundStyle(AeroPalette.textAccent)
+                                .frame(minWidth: 44, minHeight: 44)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("crop_mark_task_complete"))
                     } else {
-                        Text("✔️").foregroundColor(.green)
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(AeroPalette.textSuccess)
+                            .accessibilityHidden(true)
                     }
                 }
                 .padding(.vertical, 4)
@@ -282,7 +274,7 @@ extension CropDetailView {
 
     @ViewBuilder private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizationHelper.shared.localized("crop_steps"))
+            Text(localization.localized("crop_steps"))
                 .font(.headline)
                 .foregroundColor(AeroPalette.textPrimary)
 
@@ -290,6 +282,10 @@ extension CropDetailView {
             let sortedSteps: [Step] = stepsSet.sorted { $0.order < $1.order }
             let total = sortedSteps.count
             let completed = sortedSteps.filter { stepProgress[$0.stepID ?? UUID()] == true }.count
+
+            Text(localization.format("crop_steps_progress", completed, total))
+                .font(.subheadline)
+                .foregroundStyle(AeroPalette.textSecondary)
 
             ProgressView(value: Double(completed), total: Double(total))
                 .tint(.green)
@@ -300,32 +296,34 @@ extension CropDetailView {
                     HStack(alignment: .top, spacing: 8) {
                         Button { toggleStep(step) } label: {
                             Image(systemName: stepProgress[stepID] == true ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(stepProgress[stepID] == true ? Color.green : AeroPalette.textPrimary.opacity(0.7))
+                                .font(.title3)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .foregroundColor(stepProgress[stepID] == true ? AeroPalette.textSuccess : AeroPalette.textSecondary)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(Text(LocalizationHelper.shared.localized(step.title ?? "")))
+                        .accessibilityLabel(Text(localization.localized(step.title ?? "")))
                         .accessibilityValue(Text(stepProgress[stepID] == true
-                                                 ? LocalizationHelper.shared.localized("step_completed")
-                                                 : LocalizationHelper.shared.localized("step_pending")))
-                        .accessibilityHint(Text(LocalizationHelper.shared.localized("step_toggle_hint")))
+                                                 ? localization.localized("step_completed")
+                                                 : localization.localized("step_pending")))
+                        .accessibilityHint(Text(localization.localized("step_toggle_hint")))
                         
                         VStack(alignment: .leading, spacing: 4) {
                             if let stepKey = step.title {
-                                Text(LocalizationHelper.shared.localized(stepKey))
+                                Text(localization.localized(stepKey))
                                     .foregroundColor(AeroPalette.textPrimary)
                                     .strikethrough(stepProgress[stepID] == true)
                             }
 
                             if step.estimateDuration > 0 {
-                                Text("\(step.estimateDuration) " + LocalizationHelper.shared.localized("days_abbr"))
+                                Text(localization.count("crop_step_days", Int(step.estimateDuration)))
                                     .font(.caption2)
                                     .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                             }
 
                             if let sd = step.stepDescription, !sd.isEmpty {
-                                let resolved = LocalizationHelper.shared.localized(sd)
+                                let resolved = localization.localized(sd)
                                 if resolved.contains("%@") {
-                                    let stepTitleLocalized = LocalizationHelper.shared.localized(step.title ?? "")
+                                    let stepTitleLocalized = localization.localized(step.title ?? "")
                                     Text(String(format: resolved, stepTitleLocalized))
                                         .font(.caption2)
                                         .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
@@ -344,12 +342,12 @@ extension CropDetailView {
 
     @ViewBuilder private var progressSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizationHelper.shared.localized("crop_progress_title"))
+            Text(localization.localized("crop_progress_title"))
                 .font(.headline)
                 .foregroundColor(AeroPalette.textPrimary)
 
             if progressLogs.isEmpty {
-                Text(LocalizationHelper.shared.localized("crop_progress_empty"))
+                Text(localization.localized("crop_progress_empty"))
                     .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             } else {
                 ForEach(progressLogs, id: \.progressID) { log in
@@ -360,7 +358,7 @@ extension CropDetailView {
                                 .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
 
                             if let categoryKey = log.category {
-                                Text(LocalizationHelper.shared.localized(ProgressCategory.normalizedKey(categoryKey)))
+                                Text(localization.localized(ProgressCategory.normalizedKey(categoryKey)))
                                     .font(.caption2)
                                     .padding(4)
                                     .background(Color.blue.opacity(0.25))
@@ -384,7 +382,7 @@ extension CropDetailView {
                             }
                         }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel(Text(LocalizationHelper.shared.localized("progress_log_entry")))
+                        .accessibilityLabel(Text(localization.localized("progress_log_entry")))
                         .accessibilityValue(Text(log.note ?? ""))
                         
                         if let note = log.note {
@@ -405,7 +403,7 @@ extension CropDetailView {
             }
 
             Button { showingAddProgress = true } label: {
-                Label(LocalizationHelper.shared.localized("crop_add_progress"), systemImage: "plus.circle")
+                Label(localization.localized("crop_add_progress"), systemImage: "plus.circle")
             }
             .foregroundColor(.green)
         }
@@ -413,77 +411,77 @@ extension CropDetailView {
 
     @ViewBuilder private var infoSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizationHelper.shared.localized("crop_recommendations"))
+            Text(localization.localized("crop_recommendations"))
                 .font(.headline)
                 .foregroundColor(AeroPalette.textPrimary)
 
             if let stepsSet = crop.steps as? Set<Step>, !stepsSet.isEmpty {
                 let totalDays = stepsSet.reduce(0) { $0 + Int($1.estimateDuration) }
-                Text("⏳ " + String(format: LocalizationHelper.shared.localized("crop_estimated_duration"), totalDays))
+                Text("⏳ " + localization.count("crop_estimated_duration", totalDays))
                     .font(.subheadline)
                     .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             }
 
             if let info = crop.info {
                 Group {
-                    if let soilKey = info.soilType { Text("🌱 \(LocalizationHelper.shared.localized("crop_soil")): \(LocalizationHelper.shared.localized(soilKey))")
+                    if let soilKey = info.soilType { Text("🌱 \(localization.localized("crop_soil")): \(localization.localized(soilKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_soil")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(soilKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_soil")))
+                            .accessibilityValue(Text(localization.localized(soilKey)))
                     }
-                    if let wateringKey = info.watering { Text("💧 \(LocalizationHelper.shared.localized("crop_watering")): \(LocalizationHelper.shared.localized(wateringKey))")
+                    if let wateringKey = info.watering { Text("💧 \(localization.localized("crop_watering")): \(localization.localized(wateringKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_watering")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(wateringKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_watering")))
+                            .accessibilityValue(Text(localization.localized(wateringKey)))
                         
                     }
-                    if let sunKey = info.sunlight { Text("☀️ \(LocalizationHelper.shared.localized("crop_sunlight")): \(LocalizationHelper.shared.localized(sunKey))")
+                    if let sunKey = info.sunlight { Text("☀️ \(localization.localized("crop_sunlight")): \(localization.localized(sunKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_sunlight")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(sunKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_sunlight")))
+                            .accessibilityValue(Text(localization.localized(sunKey)))
                     }
-                    if let tempKey = info.temperatureRange { Text("🌡 \(LocalizationHelper.shared.localized("crop_temperature")): \(LocalizationHelper.shared.localized(tempKey))")
+                    if let tempKey = info.temperatureRange { Text("🌡 \(localization.localized("crop_temperature")): \(localization.localized(tempKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_temperature")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(tempKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_temperature")))
+                            .accessibilityValue(Text(localization.localized(tempKey)))
                     }
-                    if let fertKey = info.fertilizationTips { Text("🧪 \(LocalizationHelper.shared.localized("crop_fertilization")): \(LocalizationHelper.shared.localized(fertKey))")
+                    if let fertKey = info.fertilizationTips { Text("🧪 \(localization.localized("crop_fertilization")): \(localization.localized(fertKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_fertilization")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(fertKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_fertilization")))
+                            .accessibilityValue(Text(localization.localized(fertKey)))
                     }
-                    if let climateKey = info.climate { Text("🌍 \(LocalizationHelper.shared.localized("crop_climate")): \(LocalizationHelper.shared.localized(climateKey))")
+                    if let climateKey = info.climate { Text("🌍 \(localization.localized("crop_climate")): \(localization.localized(climateKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_climate")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(climateKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_climate")))
+                            .accessibilityValue(Text(localization.localized(climateKey)))
                     }
-                    if let plKey = info.plagues { Text("🐛 \(LocalizationHelper.shared.localized("crop_plagues")): \(LocalizationHelper.shared.localized(plKey))")
+                    if let plKey = info.plagues { Text("🐛 \(localization.localized("crop_plagues")): \(localization.localized(plKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_plagues")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(plKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_plagues")))
+                            .accessibilityValue(Text(localization.localized(plKey)))
                     }
-                    if let companionsKey = info.companions { Text("🤝 \(LocalizationHelper.shared.localized("crop_companions")): \(LocalizationHelper.shared.localized(companionsKey))")
+                    if let companionsKey = info.companions { Text("🤝 \(localization.localized("crop_companions")): \(localization.localized(companionsKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_companions")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(companionsKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_companions")))
+                            .accessibilityValue(Text(localization.localized(companionsKey)))
                     }
-                    if info.germinationDays > 0 { Text("🌱 " + String(format: LocalizationHelper.shared.localized("crop_germination_days"), info.germinationDays))
+                    if info.germinationDays > 0 { Text("🌱 " + localization.count("crop_germination_days", Int(info.germinationDays)))
                     }
-                    if let freqKey = info.wateringFrequency { Text("💧 \(LocalizationHelper.shared.localized("crop_watering_frequency")): \(LocalizationHelper.shared.localized(freqKey))")
+                    if let freqKey = info.wateringFrequency { Text("💧 \(localization.localized("crop_watering_frequency")): \(localization.localized(freqKey))")
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_watering_frequency")))
-                            .accessibilityValue(Text(LocalizationHelper.shared.localized(freqKey)))
+                            .accessibilityLabel(Text(localization.localized("crop_watering_frequency")))
+                            .accessibilityValue(Text(localization.localized(freqKey)))
                     }
 
                     if let months = info.harvestMonths as? [String], !months.isEmpty {
-                        let mapped = months.map { LocalizationHelper.shared.localized($0) }.joined(separator: ", ")
-                        Text("🌾 \(LocalizationHelper.shared.localized("crop_harvest_months")): \(mapped)")
+                        let mapped = months.map { localization.localized($0) }.joined(separator: ", ")
+                        Text("🌾 \(localization.localized("crop_harvest_months")): \(mapped)")
                     }
                 }
                 .foregroundColor(AeroPalette.textPrimary.opacity(0.9))
                 .font(.subheadline)
             } else {
-                Text(LocalizationHelper.shared.localized("crop_info_unavailable"))
+                Text(localization.localized("crop_info_unavailable"))
                     .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
             }
         }
@@ -552,17 +550,17 @@ extension CropDetailView {
     }
 
     private func localizedName() -> String {
-        return LocalizationHelper.shared.localized(crop.name ?? "crop_no_name")
+        return localization.localized(crop.name ?? "crop_no_name")
     }
 
     private func localizedDifficultyKey(_ rawKey: String) -> String {
         let raw = rawKey.lowercased()
         switch raw {
-        case "crop_difficulty_very_easy": return LocalizationHelper.shared.localized("crop_difficulty_very_easy")
-        case "crop_difficulty_easy": return LocalizationHelper.shared.localized("crop_difficulty_easy")
-        case "crop_difficulty_medium": return LocalizationHelper.shared.localized("crop_difficulty_medium")
-        case "crop_difficulty_hard": return LocalizationHelper.shared.localized("crop_difficulty_hard")
-        default: return LocalizationHelper.shared.localized(rawKey)
+        case "crop_difficulty_very_easy": return localization.localized("crop_difficulty_very_easy")
+        case "crop_difficulty_easy": return localization.localized("crop_difficulty_easy")
+        case "crop_difficulty_medium": return localization.localized("crop_difficulty_medium")
+        case "crop_difficulty_hard": return localization.localized("crop_difficulty_hard")
+        default: return localization.localized(rawKey)
         }
     }
 

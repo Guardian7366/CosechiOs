@@ -8,6 +8,8 @@ import UIKit
 import UniformTypeIdentifiers
 
 struct UserProfileView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var theme: AeroTheme
@@ -58,11 +60,12 @@ struct UserProfileView: View {
                     .padding()
                 }
             }
+            .contentMargins(.bottom, 12, for: .scrollContent)
             .navigationTitle(LocalizedStringKey("profile_title"))
             .toolbar {
                 // 🔹 Título principal con estilo Frutiger Aero
                 ToolbarItem(placement: .principal) {
-                    Text(LocalizationHelper.shared.localized("profile_title"))
+                    Text(localization.localized("profile_title"))
                         .aeroTextPrimary(theme)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -152,7 +155,7 @@ struct UserProfileView: View {
             HStack(spacing: 14) {
                 profileAvatar
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(user?.username ?? LocalizationHelper.shared.localized("profile_anonymous"))
+                    Text(user?.username ?? localization.localized("profile_anonymous"))
                         .font(.title2).bold()
                         .aeroTextPrimary(theme)
 
@@ -437,7 +440,7 @@ struct UserProfileView: View {
             exportDocument = JSONFileDocument(data: try UserDataExport.json(for: user))
             showExporter = true
         } catch {
-            alertMessage = String(format: LocalizationHelper.shared.localized("profile_export_error"), error.localizedDescription)
+            alertMessage = String(format: localization.localized("profile_export_error"), error.localizedDescription)
             showAlert = true
         }
     }
@@ -451,7 +454,7 @@ struct UserProfileView: View {
             config = nil
             appState.signOut()
         } catch {
-            alertMessage = String(format: LocalizationHelper.shared.localized("profile_delete_account_error"), error.localizedDescription)
+            alertMessage = String(format: localization.localized("profile_delete_account_error"), error.localizedDescription)
             showAlert = true
         }
     }
@@ -467,16 +470,16 @@ struct UserProfileView: View {
             user.updatedAt = Date()
             usernameText = name
             try viewContext.save()
-            alertMessage = LocalizationHelper.shared.localized("profile_saved_success")
+            alertMessage = localization.localized("profile_saved_success")
             showAlert = true
         } catch let error as UsernameError {
             viewContext.rollback()
             usernameText = user.username ?? ""
-            alertMessage = LocalizationHelper.shared.localized(error == .taken ? "error_username_taken" : "error_empty_field")
+            alertMessage = localization.localized(error == .taken ? "error_username_taken" : "error_empty_field")
             showAlert = true
         } catch {
             viewContext.rollback()
-            alertMessage = String(format: LocalizationHelper.shared.localized("profile_saved_error"), error.localizedDescription)
+            alertMessage = String(format: localization.localized("profile_saved_error"), error.localizedDescription)
             showAlert = true
         }
     }
@@ -490,10 +493,10 @@ struct UserProfileView: View {
             do {
                 try viewContext.save()
                 imageRefreshID = UUID()
-                alertMessage = LocalizationHelper.shared.localized("profile_image_saved")
+                alertMessage = localization.localized("profile_image_saved")
                 showAlert = true
             } catch {
-                alertMessage = String(format: LocalizationHelper.shared.localized("profile_image_save_error"), error.localizedDescription)
+                alertMessage = String(format: localization.localized("profile_image_save_error"), error.localizedDescription)
                 showAlert = true
             }
         }
@@ -537,9 +540,9 @@ struct UserProfileView: View {
             showingImagePicker = true
         } else {
             if source == .camera {
-                alertMessage = LocalizationHelper.shared.localized("profile_camera_unavailable")
+                alertMessage = localization.localized("profile_camera_unavailable")
             } else {
-                alertMessage = LocalizationHelper.shared.localized("profile_source_unavailable")
+                alertMessage = localization.localized("profile_source_unavailable")
             }
             showAlert = true
         }
@@ -557,10 +560,7 @@ struct UserProfileView: View {
                 self.config = cfg
             }
         }
-        DispatchQueue.main.async {
-            UserDefaults.standard.set(newValue, forKey: "appLanguage")
-            appState.appLanguage = newValue
-        }
+        appState.appLanguage = newValue
     }
 }
 

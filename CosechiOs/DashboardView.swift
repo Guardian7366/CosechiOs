@@ -5,6 +5,8 @@ import UIKit
 
 /// Dashboard principal - resumen y accesos rápidos para el usuario.
 struct DashboardView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var theme: AeroTheme
@@ -20,6 +22,8 @@ struct DashboardView: View {
     private var allProgressLogs: FetchedResults<ProgressLog>
     @FetchRequest(entity: User.entity(), sortDescriptors: [])
     private var allUsers: FetchedResults<User>
+
+    @ScaledMetric(relativeTo: .subheadline) private var quickActionWidth: CGFloat = 88
 
     @State private var showAddTask = false
     @State private var showExplore = false
@@ -74,10 +78,11 @@ struct DashboardView: View {
                     .padding(.top)
                     .frame(maxWidth: .infinity) // 🔹 opcional, ayuda a centrar
                 }
+                .contentMargins(.bottom, 12, for: .scrollContent)
                 .navigationTitle(LocalizedStringKey("dashboard_title"))
                 .toolbar {
                     ToolbarItem(placement: .principal) {
-                        Text(LocalizationHelper.shared.localized("dashboard_title"))
+                        Text(localization.localized("dashboard_title"))
                             .aeroTextPrimary(theme)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -93,12 +98,12 @@ struct DashboardView: View {
                                 Image(systemName: "plus")
                             }
                             // Etiqueta accesible (usa clave que ya tienes para consistencia)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("dashboard_action_add_task")))
+                            .accessibilityLabel(Text(localization.localized("dashboard_action_add_task")))
                             
                             Button { appState.selectedTab = .profile } label: {
                                 Image(systemName: "person.crop.circle")
                             }
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("dashboard_action_profile")))
+                            .accessibilityLabel(Text(localization.localized("dashboard_action_profile")))
                         }
                     }
                 }
@@ -152,13 +157,13 @@ struct DashboardView: View {
         // Construimos textos reutilizables para accesibilidad
         let greetingText: String = {
             if let user = currentUser {
-                return "\(LocalizationHelper.shared.localized("dashboard_greeting")) \(user.username ?? "")"
+                return "\(localization.localized("dashboard_greeting")) \(user.username ?? "")"
             } else {
-                return LocalizationHelper.shared.localized("dashboard_greeting")
+                return localization.localized("dashboard_greeting")
             }
         }()
 
-        let subtitleText = LocalizationHelper.shared.localized("dashboard_subtitle")
+        let subtitleText = localization.localized("dashboard_subtitle")
 
         return HStack {
             VStack(alignment: .leading, spacing: 4) {
@@ -185,10 +190,10 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(LocalizationHelper.shared.localized("dashboard_summary"))
+                    Text(localization.localized("dashboard_summary"))
                         .font(.headline)
                         .aeroTextPrimary(theme)
-                    Text("\(totalTasksCount) " + LocalizationHelper.shared.localized("dashboard_tasks"))
+                    Text(localization.count("dashboard_task_count", totalTasksCount))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .lineLimit(1)
@@ -200,7 +205,7 @@ struct DashboardView: View {
                     Text("\(completedTasksCount)/\(totalTasksCount)")
                         .font(.title3).bold()
                         .aeroTextPrimary(theme)
-                    Text(LocalizationHelper.shared.localized("dashboard_completed"))
+                    Text(localization.localized("dashboard_completed"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .aeroTextSecondary(theme)
@@ -211,7 +216,7 @@ struct DashboardView: View {
                 ProgressView(value: Double(completedTasksCount), total: Double(max(totalTasksCount, 1)))
                     .progressViewStyle(.linear)
             } else {
-                Text(LocalizationHelper.shared.localized("dashboard_no_tasks"))
+                Text(localization.localized("dashboard_no_tasks"))
                     .foregroundColor(.secondary)
                     .aeroTextSecondary(theme)
             }
@@ -219,7 +224,7 @@ struct DashboardView: View {
             if overdueCount > 0 {
                 HStack {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.yellow)
-                    Text(String(format: LocalizationHelper.shared.localized("dashboard_overdue_count"), overdueCount))
+                    Text(localization.count("dashboard_overdue_count", overdueCount))
                         .font(.caption).foregroundColor(.secondary)
                         .aeroTextSecondary(theme)
                 }
@@ -230,18 +235,18 @@ struct DashboardView: View {
     // MARK: - Metrics
     private var metricsCardContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(LocalizationHelper.shared.localized("dashboard_metrics_title"))
+            Text(localization.localized("dashboard_metrics_title"))
                 .aeroTextPrimary(theme)
                 .font(.headline)
             HStack(spacing: 16) {
-                metricColumn(color: .green, value: completedTasksCount, key: "dashboard_metrics_completed")
-                metricColumn(color: .blue, value: pendingTasksCount, key: "dashboard_metrics_pending")
-                metricColumn(color: .red, value: overdueCount, key: "dashboard_metrics_overdue")
+                metricColumn(color: AeroPalette.textSuccess, value: completedTasksCount, key: "dashboard_metrics_completed")
+                metricColumn(color: AeroPalette.textAccent, value: pendingTasksCount, key: "dashboard_metrics_pending")
+                metricColumn(color: AeroPalette.textWarning, value: overdueCount, key: "dashboard_metrics_overdue")
             }
             Divider()
             HStack {
                 Image(systemName: "chart.bar.fill").foregroundColor(.blue)
-                Text("\(progressLogsCount) " + LocalizationHelper.shared.localized("dashboard_metrics_progresslogs"))
+                Text(localization.count("dashboard_progress_log_count", progressLogsCount))
                     .font(.subheadline).foregroundColor(.secondary)
                     .aeroTextSecondary(theme)
             }
@@ -249,48 +254,45 @@ struct DashboardView: View {
     }
     private func metricColumn(color: Color, value: Int, key: String) -> some View {
         VStack {
-            Text("\(value)").font(.title2).bold().foregroundColor(color)
-                .aeroTextPrimary(theme)
-            Text(LocalizationHelper.shared.localized(key))
+            Text("\(value)").font(.title2).bold().foregroundStyle(color)
+            Text(localization.localized(key))
                 .font(.caption).foregroundColor(.secondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .aeroTextSecondary(theme)
         }
         .frame(maxWidth: .infinity)
     }
 
     private var quickActions: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                NavigationLink(destination: AddTaskView().environment(\.managedObjectContext, viewContext)) {
-                    QuickActionButton(icon: "plus.circle.fill", titleKey: "dashboard_action_add_task", color: .green)
-                }
-                NavigationLink(destination: ExploreCropsView().environment(\.managedObjectContext, viewContext)) {
-                    QuickActionButton(icon: "leaf.circle.fill", titleKey: "dashboard_action_explore", color: .blue)
-                }
-                NavigationLink(destination: MyCropsView().environment(\.managedObjectContext, viewContext)) {
-                    QuickActionButton(icon: "tray.full.fill", titleKey: "dashboard_action_my_crops", color: .teal)
-                }
-                Button { appState.selectedTab = .profile } label: {
-                    QuickActionButton(icon: "person.crop.circle.fill", titleKey: "dashboard_action_profile", color: .orange)
-                }
-                .buttonStyle(.plain)
-                NavigationLink(destination: StatisticsView().environment(\.managedObjectContext, viewContext).environmentObject(appState)) {
-                    QuickActionButton(icon: "chart.bar.fill", titleKey: "dashboard_action_statistics", color: .purple)
-                }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: quickActionWidth), spacing: 8, alignment: .top)], spacing: 14) {
+            NavigationLink(destination: AddTaskView().environment(\.managedObjectContext, viewContext)) {
+                QuickActionButton(icon: "plus.circle.fill", titleKey: "dashboard_action_add_task", color: .green)
             }
-            .padding(.horizontal)
+            NavigationLink(destination: ExploreCropsView().environment(\.managedObjectContext, viewContext)) {
+                QuickActionButton(icon: "leaf.circle.fill", titleKey: "dashboard_action_explore", color: .blue)
+            }
+            NavigationLink(destination: MyCropsView().environment(\.managedObjectContext, viewContext)) {
+                QuickActionButton(icon: "tray.full.fill", titleKey: "dashboard_action_my_crops", color: .teal)
+            }
+            Button { appState.selectedTab = .profile } label: {
+                QuickActionButton(icon: "person.crop.circle.fill", titleKey: "dashboard_action_profile", color: .orange)
+            }
+            .buttonStyle(.plain)
+            NavigationLink(destination: StatisticsView().environment(\.managedObjectContext, viewContext).environmentObject(appState)) {
+                QuickActionButton(icon: "chart.bar.fill", titleKey: "dashboard_action_statistics", color: .purple)
+            }
         }
-        .frame(maxHeight: 110) // 🔹 asegura que no se recorte verticalmente
+        .buttonStyle(.plain)
     }
-    
+
     // MARK: - Recommendations
     private var recommendationsStrip: some View {
         VStack(spacing: 8) {
             if isLoadingRecommendations {
                 ProgressView().padding(.horizontal)
             } else if recommendations.isEmpty {
-                Text(LocalizationHelper.shared.localized("recommendations_no_results"))
+                Text(localization.localized("recommendations_no_results"))
                     .foregroundColor(.secondary)
                     .padding(.horizontal)
                     .aeroTextSecondary(theme)
@@ -300,34 +302,13 @@ struct DashboardView: View {
                         ForEach(recommendations.prefix(4)) { rec in
                             GlassCard{
                                 VStack(alignment: .leading, spacing: 6) {
-                                    if let data = rec.crop.imageData, let ui = UIImage(data: data) {
-                                        Image(uiImage: ui)
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(width: 140, height: 80)
-                                            .clipped()
-                                            .cornerRadius(8)
-                                    } else if let imgName = rec.crop.imageName, !imgName.isEmpty, UIImage(named: imgName) != nil {
-                                        Image(imgName)
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(width: 140, height: 80)
-                                            .clipped()
-                                            .cornerRadius(8)
-                                    } else {
-                                        Image(AssetName.cropPlaceholder)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: 140, height: 80)
-                                            .cornerRadius(8)
-                                            .accessibilityHidden(true)
-                                    }
+                                    CropArtwork(crop: rec.crop, width: 140, height: 96)
 
-                                    Text(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default"))
+                                    Text(localization.localized(rec.crop.name ?? "crop_default"))
                                         .font(.subheadline).bold()
                                         .lineLimit(1).minimumScaleFactor(0.9)
                                         .aeroTextPrimary(theme)
-                                    Text(LocalizationHelper.shared.localized(rec.crop.category ?? ""))
+                                    Text(localization.localized(rec.crop.category ?? ""))
                                         .font(.caption2).foregroundColor(.secondary)
                                         .aeroTextSecondary(theme)
                                 
@@ -361,8 +342,8 @@ struct DashboardView: View {
                             .accessibilityElement(children: .combine)
                             .accessibilityLabel(
                                 Text(
-                                    "\(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default")), " +
-                                    "\(LocalizationHelper.shared.localized(rec.crop.category ?? "")), " +
+                                    "\(localization.localized(rec.crop.name ?? "crop_default")), " +
+                                    "\(localization.localized(rec.crop.category ?? "")), " +
                                     "\(Int(rec.score))"
                                 )
                             )
@@ -395,7 +376,7 @@ struct DashboardView: View {
     private var upcomingTasksList: some View {
         VStack(spacing: 8) {
             if upcomingTasks.isEmpty {
-                Text(LocalizationHelper.shared.localized("dashboard_no_upcoming"))
+                Text(localization.localized("dashboard_no_upcoming"))
                     .foregroundColor(.secondary)
                     .padding(.horizontal)
                     .aeroTextPrimary(theme)
@@ -418,7 +399,7 @@ struct DashboardView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 if cropsInCollection.isEmpty {
-                    Text(LocalizationHelper.shared.localized("dashboard_no_crops"))
+                    Text(localization.localized("dashboard_no_crops"))
                         .foregroundColor(.secondary)
                         .padding(.horizontal)
                 } else {
@@ -443,7 +424,7 @@ struct DashboardView: View {
     private var recentProgressList: some View {
         VStack(spacing: 10) {
             if recentProgress.isEmpty {
-                Text(LocalizationHelper.shared.localized("dashboard_no_progress"))
+                Text(localization.localized("dashboard_no_progress"))
                     .foregroundColor(.secondary)
                     .padding(.horizontal)
             } else {
@@ -460,7 +441,7 @@ struct DashboardView: View {
     @ViewBuilder
     private func sectionTitle(_ key: String) -> some View {
         HStack {
-            Text(LocalizationHelper.shared.localized(key))
+            Text(localization.localized(key))
                 .font(.headline)
                 .aeroTextSecondary(theme)
             Spacer()
@@ -480,17 +461,17 @@ struct DashboardView: View {
     // Compact task row
     private func TaskRowCompact(task: TaskEntity, onComplete: @escaping () -> Void) -> some View {
         // Preparamos textos para accesibilidad
-        let title = task.title ?? LocalizationHelper.shared.localized("task_default")
+        let title = SowingCalendarHelper.localizedText(for: task, using: localization).title ?? localization.localized("task_default")
         let dateString: String = {
             if let d = task.dueDate {
                 return d.appFormatted(date: .abbreviated, time: .omitted)
             }
             return ""
         }()
-        let cropName = task.crop != nil ? LocalizationHelper.shared.localized(task.crop!.name ?? "") : ""
+        let cropName = task.crop != nil ? localization.localized(task.crop!.name ?? "") : ""
         let statusLabel = (task.status == "completed")
-            ? LocalizationHelper.shared.localized("dashboard_completed")
-            : LocalizationHelper.shared.localized("dashboard_metrics_pending")
+            ? localization.localized("dashboard_completed")
+            : localization.localized("dashboard_metrics_pending")
 
         return HStack {
             Button(action: onComplete) {
@@ -498,12 +479,12 @@ struct DashboardView: View {
                     .foregroundColor(task.status == "completed" ? .green : .gray)
             }
             .accessibilityLabel(Text(task.status == "completed"
-                                     ? "\(LocalizationHelper.shared.localized("task_mark_completed") )"
-                                     : "\(LocalizationHelper.shared.localized("task_mark_pending") )"))
+                                     ? "\(localization.localized("task_mark_completed") )"
+                                     : "\(localization.localized("task_mark_pending") )"))
             // Note: if those keys do not exist, puedes usar un texto simple aquí.
 
             VStack(alignment: .leading) {
-                Text(task.title ?? "")
+                Text(title)
                     .font(.subheadline)
                     .strikethrough(task.status == "completed")
                     .aeroTextPrimary(theme)
@@ -516,7 +497,7 @@ struct DashboardView: View {
             }
             Spacer()
             if let crop = task.crop {
-                Text(LocalizationHelper.shared.localized(crop.name ?? ""))
+                Text(localization.localized(crop.name ?? ""))
                     .font(.caption2)
                     .padding(6)
                     .background(Color(.systemGray5))
@@ -536,36 +517,15 @@ struct DashboardView: View {
 
     private func CropCardView(crop: Crop) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let data = crop.imageData, let ui = UIImage(data: data) {
-                Image(uiImage: ui)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 140, height: 90)
-                    .clipped()
-                    .cornerRadius(8)
-            } else if let imgName = crop.imageName, !imgName.isEmpty, UIImage(named: imgName) != nil {
-                Image(imgName)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 140, height: 90)
-                    .clipped()
-                    .cornerRadius(8)
-            } else {
-                Image(AssetName.cropPlaceholder)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 140, height: 90)
-                    .cornerRadius(8)
-                    .accessibilityHidden(true)
-            }
+            CropArtwork(crop: crop, width: 140, height: 96)
 
             // Localización para nombre y categoría
-            Text(LocalizationHelper.shared.localized(crop.name ?? ""))
+            Text(localization.localized(crop.name ?? ""))
                 .font(.subheadline).bold()
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .aeroTextPrimary(theme)
-            Text(LocalizationHelper.shared.localized(crop.category ?? ""))
+            Text(localization.localized(crop.category ?? ""))
                 .font(.caption2)
                 .foregroundColor(.secondary)
                 .lineLimit(1)
@@ -583,16 +543,16 @@ struct DashboardView: View {
         // Marca la card como elemento accesible y como botón (porque es navegable)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(
-                Text("\(LocalizationHelper.shared.localized(crop.name ?? "")), \(LocalizationHelper.shared.localized(crop.category ?? ""))")
+                Text("\(localization.localized(crop.name ?? "")), \(localization.localized(crop.category ?? ""))")
             )
             .accessibilityAddTraits(.isButton)
     }
 
     private func ProgressLogRow(log: ProgressLog) -> some View {
-        let cropName = LocalizationHelper.shared.localized(log.crop?.name ?? "dashboard_progress_log_no_crop")
+        let cropName = localization.localized(log.crop?.name ?? "dashboard_progress_log_no_crop")
         let dateText = (log.date ?? Date()).appFormatted(date: .abbreviated, time: .omitted)
         let hasNote = (log.note ?? "").isEmpty == false
-        let noteSummary = hasNote ? LocalizationHelper.shared.localized("crop_progress_has_note") : ""
+        let noteSummary = hasNote ? localization.localized("crop_progress_has_note") : ""
 
         return HStack(alignment: .top, spacing: 12) {
             if let data = log.imageData, let ui = UIImage(data: data) {
@@ -659,7 +619,7 @@ struct DashboardView: View {
 
     private func addCropToCollection(_ crop: Crop) {
         guard let uid = appState.currentUserID else {
-            recMessage = LocalizationHelper.shared.localized("recommendations_error_not_logged")
+            recMessage = localization.localized("recommendations_error_not_logged")
             return
         }
         do {
@@ -669,12 +629,12 @@ struct DashboardView: View {
                 context: viewContext
             )
             if added {
-                recMessage = LocalizationHelper.shared.localized("recommendations_added")
+                recMessage = localization.localized("recommendations_added")
                 if let id = crop.cropID { RecommendationAnalytics.logAccepted(cropID: id) }
                 // --- Otorgar XP por aceptar recomendación
                 AchievementManager.award(action: .acceptRecommendation, to: uid, context: viewContext)
             } else {
-                recMessage = LocalizationHelper.shared.localized("recommendations_in_collection")
+                recMessage = localization.localized("recommendations_in_collection")
             }
             // recarga recomendaciones y notifica otras vistas
             loadRecommendations()
@@ -694,13 +654,16 @@ struct DashboardView: View {
                         Circle().fill(color.opacity(0.18)).frame(width: 48, height: 48)
                         Image(systemName: icon).font(.title2).foregroundColor(color)
                     }
-                    Text(LocalizationHelper.shared.localized(titleKey))
-                        .font(.caption2).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(LocalizedStringKey(titleKey))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AeroPalette.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(width: 70)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 // Agrupación y label para VoiceOver (usa la misma clave que el texto visual)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized(titleKey)))
+                .accessibilityLabel(Text(LocalizedStringKey(titleKey)))
             }
         }
     }

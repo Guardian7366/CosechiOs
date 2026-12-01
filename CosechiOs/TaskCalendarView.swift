@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct TaskCalendarView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var theme: AeroTheme
@@ -52,7 +54,7 @@ struct TaskCalendarView: View {
         .navigationTitle(LocalizedStringKey("menu_tasks"))
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(LocalizationHelper.shared.localized("menu_tasks"))
+                Text(localization.localized("menu_tasks"))
                     .aeroTextPrimary(theme)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -71,8 +73,8 @@ struct TaskCalendarView: View {
                     Image(systemName: "plus")
                         .aeroTextPrimary(theme)
                         .aeroIcon(size: 20)
-                        .accessibilityLabel(LocalizationHelper.shared.localized("task_add"))
-                        .accessibilityHint(LocalizationHelper.shared.localized("task_add_hint"))
+                        .accessibilityLabel(localization.localized("task_add"))
+                        .accessibilityHint(localization.localized("task_add_hint"))
                 }
             }
         }
@@ -117,16 +119,16 @@ struct TaskCalendarView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(task.status == "completed"
-                                    ? LocalizationHelper.shared.localized("task_mark_incomplete")
-                                    : LocalizationHelper.shared.localized("task_mark_complete"))
-                .accessibilityHint(LocalizationHelper.shared.localized("task_toggle_hint"))
+                                    ? localization.localized("task_mark_incomplete")
+                                    : localization.localized("task_mark_complete"))
+                .accessibilityHint(localization.localized("task_toggle_hint"))
 
+                let displayed = SowingCalendarHelper.localizedText(for: task, using: localization)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(task.title ?? LocalizationHelper.shared.localized("task_no_title"))
+                    Text(displayed.title ?? localization.localized("task_no_title"))
                         .strikethrough(task.status == "completed")
                         .aeroTextPrimary(theme)
-                        .accessibilityLabel(task.title ?? LocalizationHelper.shared.localized("task_no_title"))
-                    if let details = task.details, !details.isEmpty {
+                    if let details = displayed.details, !details.isEmpty {
                         Text(details)
                             .font(.caption)
                             .aeroTextSecondary(theme)
@@ -144,15 +146,15 @@ struct TaskCalendarView: View {
                         .aeroIcon(size: 18)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(LocalizationHelper.shared.localized("task_edit"))
-                .accessibilityHint(LocalizationHelper.shared.localized("task_edit_hint"))
+                .accessibilityLabel(localization.localized("task_edit"))
+                .accessibilityHint(localization.localized("task_edit_hint"))
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityValue(task.status == "completed"
-                            ? LocalizationHelper.shared.localized("task_status_completed")
-                            : LocalizationHelper.shared.localized("task_status_pending"))
+                            ? localization.localized("task_status_completed")
+                            : localization.localized("task_status_pending"))
     }
 
     // MARK: - Delete

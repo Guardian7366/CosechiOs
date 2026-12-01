@@ -57,11 +57,13 @@ struct NotificationHelper {
 
     private static func makeTaskContent(for task: TaskEntity) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = "🌱 \(task.title ?? "")"
-        if let details = task.details, !details.isEmpty {
+        let localization = LocalizationHelper(language: task.user?.config?.language)
+        let displayed = SowingCalendarHelper.localizedText(for: task, using: localization)
+        content.title = "🌱 \(displayed.title ?? "")"
+        if let details = displayed.details, !details.isEmpty {
             content.body = details
         } else {
-            content.body = LocalizationHelper.shared.localized("task_reminder_body")
+            content.body = localization.localized("task_reminder_body")
         }
         content.sound = .default
         content.categoryIdentifier = "task_reminder" // importante para acciones rápidas

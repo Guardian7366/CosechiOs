@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct ExploreCropsView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var theme: AeroTheme
 
@@ -29,13 +31,13 @@ struct ExploreCropsView: View {
                         .environmentObject(theme)
                 }
                 .padding(.horizontal)
-                .frame(maxWidth: 220, maxHeight: 50)
+                .frame(maxWidth: 220)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized("filter_category")))
+                .accessibilityLabel(Text(localization.localized("filter_category")))
                 .accessibilityValue(
                     Text(selectedCategoryKey != nil
-                         ? LocalizationHelper.shared.localized(selectedCategoryKey!)
-                         : LocalizationHelper.shared.localized("filter_all"))
+                         ? localization.localized(selectedCategoryKey!)
+                         : localization.localized("filter_all"))
                 )
 
                 // 📌 Catálogo de cultivos
@@ -79,7 +81,7 @@ struct ExploreCropsView: View {
             .navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(LocalizationHelper.shared.localized("menu_explore"))
+                    Text(localization.localized("menu_explore"))
                         .aeroTextPrimary(theme)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -92,17 +94,17 @@ struct ExploreCropsView: View {
             }
             .searchable(
                 text: $searchText,
-                prompt: Text(LocalizationHelper.shared.localized("search_crops"))
+                prompt: Text(localization.localized("search_crops"))
             )
-            .accessibilityLabel(Text(LocalizationHelper.shared.localized("search_crops")))
-            .accessibilityHint(Text(LocalizationHelper.shared.localized("search_crops_hint")))
+            .accessibilityLabel(Text(localization.localized("search_crops")))
+            .accessibilityHint(Text(localization.localized("search_crops_hint")))
         }
     }
 
     private var filteredCrops: [Crop] {
         crops.filter { crop in
             let matchCategory = selectedCategoryKey == nil || (crop.category == selectedCategoryKey)
-            let displayName = LocalizationHelper.shared.localized(crop.name ?? "")
+            let displayName = localization.localized(crop.name ?? "")
             let matchSearch = searchText.isEmpty || displayName.localizedCaseInsensitiveContains(searchText)
             return matchCategory && matchSearch
         }
@@ -111,6 +113,8 @@ struct ExploreCropsView: View {
 
 // MARK: - Filtro de categorías
 private struct FilterMenuView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Binding var selectedCategoryKey: String?
     @EnvironmentObject var theme: AeroTheme
 
@@ -118,35 +122,35 @@ private struct FilterMenuView: View {
         HStack {
             Menu {
                 Button { selectedCategoryKey = nil } label: {
-                    Text(LocalizationHelper.shared.localized("filter_all"))
+                    Text(localization.localized("filter_all"))
                         .aeroTextPrimary(theme)
                 }
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized("filter_all")))
+                .accessibilityLabel(Text(localization.localized("filter_all")))
 
                 Button { selectedCategoryKey = "category_vegetable" } label: {
-                    Text(LocalizationHelper.shared.localized("filter_vegetable"))
+                    Text(localization.localized("filter_vegetable"))
                         .aeroTextPrimary(theme)
                 }
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized("filter_vegetable")))
+                .accessibilityLabel(Text(localization.localized("filter_vegetable")))
 
                 Button { selectedCategoryKey = "category_herb" } label: {
-                    Text(LocalizationHelper.shared.localized("filter_herb"))
+                    Text(localization.localized("filter_herb"))
                         .aeroTextPrimary(theme)
                 }
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized("filter_herb")))
+                .accessibilityLabel(Text(localization.localized("filter_herb")))
 
                 Button { selectedCategoryKey = "category_fruit" } label: {
-                    Text(LocalizationHelper.shared.localized("filter_fruit"))
+                    Text(localization.localized("filter_fruit"))
                         .aeroTextPrimary(theme)
                 }
-                .accessibilityLabel(Text(LocalizationHelper.shared.localized("filter_fruit")))
+                .accessibilityLabel(Text(localization.localized("filter_fruit")))
             } label: {
                 Label {
                     if let key = selectedCategoryKey {
-                        Text(LocalizationHelper.shared.localized(key))
+                        Text(localization.localized(key))
                             .aeroTextPrimary(theme)
                     } else {
-                        Text(LocalizationHelper.shared.localized("filter_category"))
+                        Text(localization.localized("filter_category"))
                             .aeroTextPrimary(theme)
                     }
                 } icon: {
@@ -158,8 +162,8 @@ private struct FilterMenuView: View {
                 .cornerRadius(6)
                 .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 1)
             }
-            .accessibilityLabel(Text(LocalizationHelper.shared.localized("filter_category")))
-            .accessibilityHint(Text(LocalizationHelper.shared.localized("filter_change_category")))
+            .accessibilityLabel(Text(localization.localized("filter_category")))
+            .accessibilityHint(Text(localization.localized("filter_change_category")))
             Spacer()
         }
     }
@@ -167,41 +171,29 @@ private struct FilterMenuView: View {
 
 // MARK: - Tarjeta de cultivo
 private struct CropCardView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     let crop: Crop
     @EnvironmentObject var theme: AeroTheme
 
     var body: some View {
         GlassCard {
             VStack(spacing: 8) {
-                if let imgName = crop.imageName, !imgName.isEmpty, UIImage(named: imgName) != nil {
-                    Image(imgName)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(height: 60)
-                        .clipped()
-                        .cornerRadius(10)
-                        .accessibilityHidden(true)
-                } else {
-                    Image(AssetName.cropPlaceholder)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 110)
-                        .cornerRadius(10)
-                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_image_placeholder")))
-                }
+                CropArtwork(crop: crop, height: 100)
 
-                Text(LocalizationHelper.shared.localized(crop.name ?? "crop_no_name"))
+                Text(localization.localized(crop.name ?? "crop_no_name"))
                     .font(.headline)
                     .aeroTextPrimary(theme)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(Color.green.opacity(0.4))
                     .cornerRadius(4)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
 
                 if let category = crop.category {
-                    Text(LocalizationHelper.shared.localized(category))
+                    Text(localization.localized(category))
                         .font(.caption)
                         .aeroTextSecondary(theme)
                         .padding(.horizontal, 4)

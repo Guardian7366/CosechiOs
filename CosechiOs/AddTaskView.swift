@@ -2,6 +2,8 @@ import SwiftUI
 import CoreData
 
 struct AddTaskView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     var crop: Crop? = nil
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
@@ -26,34 +28,34 @@ struct AddTaskView: View {
                         // 📌 Sección Título y Detalles
                         GlassCard {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(LocalizationHelper.shared.localized("task_info_section"))
+                                Text(localization.localized("task_info_section"))
                                     .font(.headline)
                                     .foregroundColor(AeroPalette.textPrimary)
-                                TextField(LocalizationHelper.shared.localized("task_title"), text: $title)
+                                TextField(localization.localized("task_title"), text: $title)
                                     .aeroTextField()
-                                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_title")))
-                                TextField(LocalizationHelper.shared.localized("task_details"), text: $details)
+                                    .accessibilityLabel(Text(localization.localized("task_title")))
+                                TextField(localization.localized("task_details"), text: $details)
                                     .aeroTextField()
-                                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_details")))
+                                    .accessibilityLabel(Text(localization.localized("task_details")))
                             }
                         }
 
                         // 📌 Sección Fecha y Recordatorio
                         GlassCard {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(LocalizationHelper.shared.localized("task_schedule_section"))
+                                Text(localization.localized("task_schedule_section"))
                                     .font(.headline)
                                     .foregroundColor(AeroPalette.textPrimary)
-                                DatePicker(LocalizationHelper.shared.localized("task_due_date"),
+                                DatePicker(localization.localized("task_due_date"),
                                            selection: $dueDate,
                                            displayedComponents: [.date, .hourAndMinute])
                                     .foregroundColor(AeroPalette.textPrimary)
-                                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_due_date")))
-                                Toggle(LocalizationHelper.shared.localized("task_reminder"), isOn: $reminder)
+                                    .accessibilityLabel(Text(localization.localized("task_due_date")))
+                                Toggle(localization.localized("task_reminder"), isOn: $reminder)
                                     .foregroundColor(AeroPalette.textPrimary)
-                                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_reminder")))
+                                    .accessibilityLabel(Text(localization.localized("task_reminder")))
                                 if reminder && !NotificationHelper.shouldSchedule(fireDate: NotificationHelper.reminderDate(dueDate: dueDate, relativeDays: useRelative ? relativeDays : 0), recurrence: recurrence) {
-                                    Text(LocalizationHelper.shared.localized("task_reminder_past_hint"))
+                                    Text(localization.localized("task_reminder_past_hint"))
                                         .font(.footnote)
                                         .foregroundColor(.orange)
                                 }
@@ -63,28 +65,28 @@ struct AddTaskView: View {
                         // 📌 Sección Repetición
                         GlassCard {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(LocalizationHelper.shared.localized("task_repeat_section"))
+                                Text(localization.localized("task_repeat_section"))
                                     .font(.headline)
                                     .foregroundColor(AeroPalette.textPrimary)
-                                Picker(LocalizationHelper.shared.localized("task_repeat"), selection: $recurrence) {
-                                    Text(LocalizationHelper.shared.localized("repeat_none")).tag("none")
-                                    Text(LocalizationHelper.shared.localized("repeat_daily")).tag("daily")
-                                    Text(LocalizationHelper.shared.localized("repeat_weekly")).tag("weekly")
-                                    Text(LocalizationHelper.shared.localized("repeat_monthly")).tag("monthly")
+                                Picker(localization.localized("task_repeat"), selection: $recurrence) {
+                                    Text(localization.localized("repeat_none")).tag("none")
+                                    Text(localization.localized("repeat_daily")).tag("daily")
+                                    Text(localization.localized("repeat_weekly")).tag("weekly")
+                                    Text(localization.localized("repeat_monthly")).tag("monthly")
                                 }
                                 .pickerStyle(.segmented)
-                                .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_repeat")))
+                                .accessibilityLabel(Text(localization.localized("task_repeat")))
 
-                                Toggle(LocalizationHelper.shared.localized("task_remember_days_before"), isOn: $useRelative)
+                                Toggle(localization.localized("task_remember_days_before"), isOn: $useRelative)
                                     .foregroundColor(AeroPalette.textPrimary)
-                                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_remember_days_before")))
+                                    .accessibilityLabel(Text(localization.localized("task_remember_days_before")))
 
                                 if useRelative {
                                     Stepper(value: $relativeDays, in: 0...30) {
-                                        Text("\(LocalizationHelper.shared.localized("task_days_before")) \(relativeDays)")
+                                        Text("\(localization.localized("task_days_before")) \(relativeDays)")
                                             .foregroundColor(AeroPalette.textPrimary)
                                     }
-                                    .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_days_before")))
+                                    .accessibilityLabel(Text(localization.localized("task_days_before")))
                                 }
                             }
                         }
@@ -93,12 +95,12 @@ struct AddTaskView: View {
                         if let crop = crop {
                             GlassCard {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text(LocalizationHelper.shared.localized("task_associated_crop"))
+                                    Text(localization.localized("task_associated_crop"))
                                         .font(.headline)
                                         .foregroundColor(AeroPalette.textPrimary)
-                                    Text(LocalizationHelper.shared.localized(crop.name ?? "crop_default"))
+                                    Text(localization.localized(crop.name ?? "crop_default"))
                                         .foregroundColor(.secondary)
-                                        .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_associated_crop")))
+                                        .accessibilityLabel(Text(localization.localized("task_associated_crop")))
                                 }
                             }
                         }
@@ -106,20 +108,20 @@ struct AddTaskView: View {
                     .padding()
                 }
             }
-            .navigationTitle(LocalizationHelper.shared.localized("task_new"))
-            .alert(LocalizationHelper.shared.localized("task_save_error"), isPresented: $showSaveError) {
-                Button(LocalizationHelper.shared.localized("ok"), role: .cancel) {}
+            .navigationTitle(localization.localized("task_new"))
+            .alert(localization.localized("task_save_error"), isPresented: $showSaveError) {
+                Button(localization.localized("ok"), role: .cancel) {}
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button(LocalizationHelper.shared.localized("cancel")) { dismiss() }
-                        .accessibilityLabel(Text(LocalizationHelper.shared.localized("cancel")))
+                    Button(localization.localized("cancel")) { dismiss() }
+                        .accessibilityLabel(Text(localization.localized("cancel")))
                         .accessibilityAddTraits(.isButton)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(LocalizationHelper.shared.localized("save")) { saveTask() }
+                    Button(localization.localized("save")) { saveTask() }
                         .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityLabel(Text(LocalizationHelper.shared.localized("save")))
+                        .accessibilityLabel(Text(localization.localized("save")))
                         .accessibilityAddTraits(.isButton)
                 }
             }

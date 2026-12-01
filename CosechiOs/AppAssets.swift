@@ -53,3 +53,31 @@ struct AssetBackground: View {
             .accessibilityHidden(true)
     }
 }
+
+/// Ilustración del catálogo o foto del cultivo dentro del espacio propuesto por la tarjeta.
+struct CropArtwork: View {
+    let crop: Crop
+    var width: CGFloat? = nil
+    let height: CGFloat
+    var cornerRadius: CGFloat = 10
+
+    private var artwork: Image {
+        if let data = crop.imageData, let photo = UIImage(data: data) {
+            return Image(uiImage: photo)
+        }
+        return Image(AssetName.cropImage(crop.imageName))
+    }
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(AeroPalette.fieldFill)
+            .frame(maxWidth: .infinity)
+            .frame(width: width, height: height)
+            .overlay {
+                artwork.resizable().scaledToFit()
+                    .padding(4)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .accessibilityHidden(true)
+    }
+}

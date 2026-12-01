@@ -2,6 +2,8 @@
 import SwiftUI
 
 struct AchievementOverlayView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @State private var showOverlay = false
     @State private var overlayType: String? = nil
     @State private var level: Int = 0
@@ -16,7 +18,7 @@ struct AchievementOverlayView: View {
 
                 VStack(spacing: 16) {
                     if overlayType == "level" {
-                        Text(String(format: LocalizationHelper.shared.localized("notif_level_up_body"), level))
+                        Text(String(format: localization.localized("notif_level_up_body"), level))
                             .font(.title2).bold()
                             .foregroundColor(.white)
                             .shadow(radius: 4)

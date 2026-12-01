@@ -10,6 +10,8 @@ private struct TaskGroup: Identifiable {
 }
 
 struct TaskListView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var theme: AeroTheme
@@ -83,7 +85,7 @@ struct TaskListView: View {
         // ✅ usamos toolbar para mostrar el título visible con estilo
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(LocalizationHelper.shared.localized("menu_all_tasks"))
+                Text(localization.localized("menu_all_tasks"))
                     .aeroTextPrimary(theme)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -141,22 +143,23 @@ struct TaskListView: View {
 
     @ViewBuilder
     private func taskRow(_ task: TaskEntity) -> some View {
+        let title = SowingCalendarHelper.localizedText(for: task, using: localization).title ?? localization.localized("task_no_title")
         GlassCard {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(task.title ?? LocalizationHelper.shared.localized("task_no_title"))
+                    Text(title)
                         .font(.headline)
                         .aeroTextPrimary(theme)
                         .strikethrough(task.status == "completed")
 
                     if let due = task.dueDate {
-                        Text("\(LocalizationHelper.shared.localized("task_due_prefix")) \(due.appFormatted(date: .abbreviated, time: .shortened))")
+                        Text("\(localization.localized("task_due_prefix")) \(due.appFormatted(date: .abbreviated, time: .shortened))")
                             .font(.caption)
                             .aeroTextSecondary(theme)
                     }
 
                     if let crop = task.crop {
-                        Text("\(LocalizationHelper.shared.localized("task_crop_prefix")) \(LocalizationHelper.shared.localized(crop.name ?? "-"))")
+                        Text("\(localization.localized("task_crop_prefix")) \(localization.localized(crop.name ?? "-"))")
                             .font(.caption2)
                             .aeroTextSecondary(theme)
                     }
@@ -204,7 +207,7 @@ struct TaskListView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(task.title ?? LocalizationHelper.shared.localized("task_no_title")))
+        .accessibilityLabel(Text(title))
         .accessibilityValue(Text(LocalizedStringKey(task.status == "completed" ? "task_status_completed" : "task_status_pending")))
     }
 

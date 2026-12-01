@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct RecommendedCropsView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
 
@@ -20,8 +22,8 @@ struct RecommendedCropsView: View {
                 VStack(spacing: 16) {
                     // ✅ Encabezado bonito
                     AeroHeader(
-                        LocalizationHelper.shared.localized("recommendations_title"),
-                        subtitle: LocalizationHelper.shared.localized("recommendations_subtitle")
+                        localization.localized("recommendations_title"),
+                        subtitle: localization.localized("recommendations_subtitle")
                     )
                     // Ocultamos de VoiceOver porque es decorativo
                     .accessibilityHidden(true)
@@ -32,7 +34,7 @@ struct RecommendedCropsView: View {
                     if isLoading {
                         ProgressView()
                             .padding()
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("loading")))
+                            .accessibilityLabel(Text(localization.localized("loading")))
                     } else if recommendations.isEmpty {
                         VStack(spacing: 8) {
                             Image(AssetName.emptyRecommendations)
@@ -40,9 +42,9 @@ struct RecommendedCropsView: View {
                                 .scaledToFit()
                                 .frame(maxWidth: 200, maxHeight: 200)
                                 .accessibilityHidden(true)
-                            Text(LocalizationHelper.shared.localized("recommendations_no_results"))
+                            Text(localization.localized("recommendations_no_results"))
                                 .foregroundColor(.secondary)
-                                .accessibilityLabel(Text(LocalizationHelper.shared.localized("recommendations_no_results")))
+                                .accessibilityLabel(Text(localization.localized("recommendations_no_results")))
                         }
                         .padding()
                     } else {
@@ -69,6 +71,7 @@ struct RecommendedCropsView: View {
             }
             // Cada vez que llega una ubicación nueva se consulta el clima y se recalcula.
             // El permiso puede cambiar desde Ajustes sin que esta vista se recree.
+            .onChange(of: appLocale) { _, _ in loadRecommendations() }
             .onChange(of: location.access) { _, newAccess in
                 if newAccess == .denied {
                     climate = nil
@@ -92,7 +95,7 @@ struct RecommendedCropsView: View {
 
     @ViewBuilder
     private var climateBanner: some View {
-        let l = LocalizationHelper.shared
+        let l = localization
         switch location.access {
         case .notDetermined:
             // El permiso solo se pide cuando el usuario toca el botón, con la explicación a la vista.
@@ -171,7 +174,7 @@ struct RecommendedCropsView: View {
 
     private func addCrop(_ crop: Crop) {
         guard let uid = appState.currentUserID else {
-            self.showMessage = LocalizationHelper.shared.localized("recommendations_error_not_logged")
+            self.showMessage = localization.localized("recommendations_error_not_logged")
             return
         }
 
@@ -182,9 +185,9 @@ struct RecommendedCropsView: View {
                 context: viewContext
             )
             if added {
-                self.showMessage = LocalizationHelper.shared.localized("recommendations_added")
+                self.showMessage = localization.localized("recommendations_added")
             } else {
-                self.showMessage = LocalizationHelper.shared.localized("recommendations_in_collection")
+                self.showMessage = localization.localized("recommendations_in_collection")
             }
             loadRecommendations() // recargar después de agregar
         } catch {
@@ -195,42 +198,20 @@ struct RecommendedCropsView: View {
 
 // MARK: - Recommendation Card (Frutiger Aero estilo + accesibilidad)
 private struct RecommendationCard: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     let rec: CropRecommendation
     let onAdd: () -> Void
 
     var body: some View {
         GlassCard {
             HStack(alignment: .top, spacing: 12) {
-                // Imagen
-                if let data = rec.crop.imageData, let ui = UIImage(data: data) {
-                    Image(uiImage: ui)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 72, height: 72)
-                        .clipped()
-                        .cornerRadius(10)
-                        .accessibilityLabel(Text(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default")))
-                } else if let imgName = rec.crop.imageName, !imgName.isEmpty, UIImage(named: imgName) != nil {
-                    Image(imgName)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 72, height: 72)
-                        .clipped()
-                        .cornerRadius(10)
-                        .accessibilityLabel(Text(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default")))
-                } else {
-                    Image(AssetName.cropPlaceholder)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 72, height: 72)
-                        .cornerRadius(10)
-                    .accessibilityHidden(true) // decorativo
-                }
+                CropArtwork(crop: rec.crop, width: 72, height: 72)
 
                 // Texto descriptivo
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default"))
+                        Text(localization.localized(rec.crop.name ?? "crop_default"))
                             .font(.headline)
                             .lineLimit(1)
                             .minimumScaleFactor(0.9)
@@ -243,21 +224,21 @@ private struct RecommendationCard: View {
                             .background(AeroPalette.fieldFill)
                             .cornerRadius(8)
                             .accessibilityLabel(Text("\(Int(rec.score))"))
-                            .accessibilityHint(Text(LocalizationHelper.shared.localized("recommendations_score_hint")))
+                            .accessibilityHint(Text(localization.localized("recommendations_score_hint")))
                     }
 
                     if let cat = rec.crop.category, !cat.isEmpty {
-                        Text(LocalizationHelper.shared.localized(cat))
+                        Text(localization.localized(cat))
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized(cat)))
+                            .accessibilityLabel(Text(localization.localized(cat)))
                     }
 
                     ForEach(rec.reasons.prefix(4), id: \.self) { reason in
-                        Text(LocalizationHelper.shared.localized(reason))
+                        Text(verbatim: reason)
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized(reason)))
+                            .accessibilityLabel(Text(verbatim: reason))
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -270,12 +251,12 @@ private struct RecommendationCard: View {
                         .font(.caption)
                 }
                 .buttonStyle(.borderedProminent)
-                .accessibilityHint(Text(LocalizationHelper.shared.localized("recommendations_add_hint")))
+                .accessibilityHint(Text(localization.localized("recommendations_add_hint")))
             }
         }
         // Agrupamos toda la card para que VoiceOver lea de forma natural
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("\(LocalizationHelper.shared.localized(rec.crop.name ?? "crop_default")), \(LocalizationHelper.shared.localized(rec.crop.category ?? ""))"))
+        .accessibilityLabel(Text("\(localization.localized(rec.crop.name ?? "crop_default")), \(localization.localized(rec.crop.category ?? ""))"))
     }
 }
 

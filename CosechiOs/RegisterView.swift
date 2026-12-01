@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct RegisterView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var appState: AppState
     @Environment(\.managedObjectContext) private var viewContext
@@ -160,7 +162,7 @@ struct RegisterView: View {
     // MARK: - Lógica de registro
     private func register() async {
         guard password == confirmPassword else {
-            errorMessage = LocalizationHelper.shared.localized("error_password_mismatch")
+            errorMessage = localization.localized("error_password_mismatch")
             return
         }
 

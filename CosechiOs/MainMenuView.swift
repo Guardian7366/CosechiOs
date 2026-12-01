@@ -8,7 +8,7 @@ struct MainMenuView: View {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
         appearance.backgroundColor = .clear
-        appearance.backgroundEffect = nil
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
         UINavigationBar.appearance().standardAppearance = appearance
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
     }
@@ -36,6 +36,8 @@ struct MainMenuView: View {
                 .tabItem { Label("menu_profile", image: AssetName.tabProfile) }
                 .tag(MainTab.profile)
         }
+        .toolbarBackground(.regularMaterial, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
         // La barra de navegación de cada pestaña es la de su propia NavigationStack;
         // se oculta la de la pila exterior (Loading/Intro) para no duplicarla.
         .toolbar(.hidden, for: .navigationBar)

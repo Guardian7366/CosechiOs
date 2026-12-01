@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct TaskSummaryView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var theme: AeroTheme
@@ -32,22 +34,22 @@ struct TaskSummaryView: View {
             Text("task_summary_title")
                 .font(.headline)
                 .foregroundColor(AeroPalette.textPrimary)
-                .accessibilityLabel(LocalizationHelper.shared.localized("task_summary_title"))
+                .accessibilityLabel(localization.localized("task_summary_title"))
 
             HStack {
-                Text("\(LocalizationHelper.shared.localized("task_pending")): \(pendingTasks)")
-                    .foregroundColor(theme.accent)
-                    .accessibilityLabel("\(LocalizationHelper.shared.localized("task_pending")): \(pendingTasks)")
+                Text("\(localization.localized("task_pending")): \(pendingTasks)")
+                    .foregroundStyle(AeroPalette.textAccent)
+                    .accessibilityLabel("\(localization.localized("task_pending")): \(pendingTasks)")
                 Spacer()
-                Text("\(LocalizationHelper.shared.localized("task_completed")): \(completedTasks)")
-                    .foregroundColor(theme.mint)
-                    .accessibilityLabel("\(LocalizationHelper.shared.localized("task_completed")): \(completedTasks)")
+                Text("\(localization.localized("task_completed")): \(completedTasks)")
+                    .foregroundStyle(AeroPalette.textSuccess)
+                    .accessibilityLabel("\(localization.localized("task_completed")): \(completedTasks)")
             }
             .font(.subheadline).bold()
         }
         .padding()
         .aeroSurface()
         .accessibilityElement(children: .combine)
-        .accessibilityHint(LocalizationHelper.shared.localized("task_summary_hint"))
+        .accessibilityHint(localization.localized("task_summary_hint"))
     }
 }

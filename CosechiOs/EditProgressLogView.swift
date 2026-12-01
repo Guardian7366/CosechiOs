@@ -40,7 +40,7 @@ struct EditProgressLogView: View {
 
                                 ZStack(alignment: .topLeading) {
                                     if note.isEmpty {
-                                        Text("Escribe aquí tu nota...")
+                                        Text("progress_note_placeholder")
                                             .foregroundColor(AeroPalette.textPrimary.opacity(0.4))
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 14)

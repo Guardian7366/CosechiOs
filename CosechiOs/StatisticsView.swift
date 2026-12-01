@@ -5,6 +5,8 @@ import Charts
 import UIKit
 
 struct StatisticsView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
 
@@ -74,8 +76,8 @@ struct StatisticsView: View {
                 VStack(spacing: 20) {
                     // 📌 Header
                     AeroHeader(
-                        LocalizationHelper.shared.localized("statistics_title"),
-                        subtitle: LocalizationHelper.shared.localized("statistics_subtitle")
+                        localization.localized("statistics_title"),
+                        subtitle: localization.localized("statistics_subtitle")
                     )
                     .padding(.horizontal)
                     .accessibilityElement(children: .combine)
@@ -85,11 +87,11 @@ struct StatisticsView: View {
                         HStack {
                             Picker("", selection: $selectedRange) {
                                 ForEach(RangeOption.allCases) { r in
-                                    Text(LocalizationHelper.shared.localized(r.titleKey)).tag(r)
+                                    Text(localization.localized(r.titleKey)).tag(r)
                                 }
                             }
                             .pickerStyle(.segmented)
-                            .accessibilityLabel(LocalizationHelper.shared.localized("statistics_range_all"))
+                            .accessibilityLabel(localization.localized("statistics_range_all"))
 
                             Spacer()
 
@@ -97,10 +99,10 @@ struct StatisticsView: View {
                                 exportCSV()
                             } label: {
                                 Image(systemName: "square.and.arrow.up")
-                                Text(LocalizationHelper.shared.localized("statistics_export_csv"))
+                                Text(localization.localized("statistics_export_csv"))
                             }
                             .font(.caption)
-                            .accessibilityLabel(LocalizationHelper.shared.localized("statistics_export_csv"))
+                            .accessibilityLabel(localization.localized("statistics_export_csv"))
                             .accessibilityHint("a11y_stats_export")
                         }
                     }
@@ -124,7 +126,7 @@ struct StatisticsView: View {
                                     .frame(width: 180, height: 180)
                                     .accessibilityElement(children: .ignore)
                                     .accessibilityLabel("a11y_stats_tasks_chart")
-                                    .accessibilityValue(Text(String(format: LocalizationHelper.shared.localized("a11y_stats_tasks_value"), completedCount, pendingCount, overdueCount)))
+                                    .accessibilityValue(Text(String(format: localization.localized("a11y_stats_tasks_value"), completedCount, pendingCount, overdueCount)))
 
                                 VStack(alignment: .leading, spacing: 8) {
                                     metricRow(color: .green, value: completedCount, key: "statistics_metrics_completed")
@@ -146,7 +148,7 @@ struct StatisticsView: View {
                                 .frame(height: 240)
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel("a11y_stats_progress_chart")
-                                .accessibilityValue(Text(String(format: LocalizationHelper.shared.localized("a11y_stats_progress_value"), logsInRange.count, selectedRange.rawValue == 0 ? LocalizationHelper.shared.localized("a11y_stats_all") : "\(selectedRange.rawValue)")))
+                                .accessibilityValue(Text(String(format: localization.localized("a11y_stats_progress_value"), logsInRange.count, selectedRange.rawValue == 0 ? localization.localized("a11y_stats_all") : "\(selectedRange.rawValue)")))
                         }
                     }
 
@@ -226,7 +228,7 @@ struct StatisticsView: View {
                 }
                 .padding(.vertical)
             }
-            .navigationTitle(LocalizationHelper.shared.localized("statistics_title"))
+            .navigationTitle(localization.localized("statistics_title"))
             .sheet(isPresented: $showShareSheet) {
                 ActivityView(activityItems: shareItems)
             }
@@ -237,7 +239,7 @@ struct StatisticsView: View {
     private func summaryCard(color: Color, titleKey: String, valueText: String) -> some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 6) {
-                Text(LocalizationHelper.shared.localized(titleKey))
+                Text(localization.localized(titleKey))
                     .font(.caption)
                     .foregroundColor(.secondary)
                 Text(valueText)
@@ -248,21 +250,21 @@ struct StatisticsView: View {
             .frame(maxWidth: .infinity)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(LocalizationHelper.shared.localized(titleKey))
+        .accessibilityLabel(localization.localized(titleKey))
         .accessibilityValue(valueText)
     }
 
     private func placeholderText(_ key: String) -> some View {
-        Text(LocalizationHelper.shared.localized(key))
+        Text(localization.localized(key))
             .foregroundColor(.secondary)
             .padding(.vertical, 8)
-            .accessibilityLabel(LocalizationHelper.shared.localized(key))
+            .accessibilityLabel(localization.localized(key))
     }
 
     private func metricRow(color: Color, value: Int, key: String) -> some View {
         HStack {
             Circle().fill(color).frame(width: 10, height: 10)
-            Text(LocalizationHelper.shared.localized(key))
+            Text(localization.localized(key))
                 .font(.subheadline)
             Spacer()
             Text("\(value)")
@@ -270,7 +272,7 @@ struct StatisticsView: View {
                 .foregroundColor(.secondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(LocalizationHelper.shared.localized(key))
+        .accessibilityLabel(localization.localized(key))
         .accessibilityValue("\(value)")
     }
 
@@ -299,7 +301,7 @@ struct StatisticsView: View {
         for log in userNotifs {
             let type = log.type ?? "other"
             let key = "history_type_\(type)"
-            let title = LocalizationHelper.shared.localized(key)
+            let title = localization.localized(key)
             dict[title == key ? type.capitalized : title, default: 0] += 1
         }
         return dict
@@ -307,7 +309,7 @@ struct StatisticsView: View {
     private var topCrops: [(name: String, count: Int, crop: Crop?)] {
         var map: [String: (Int, Crop?)] = [:]
         for log in userLogs {
-            let name = LocalizationHelper.shared.localized(log.crop?.name ?? "crop_default")
+            let name = localization.localized(log.crop?.name ?? "crop_default")
             map[name, default: (0, log.crop)] = (map[name, default: (0, nil)].0 + 1, map[name, default: (0, nil)].1 ?? log.crop)
         }
         return map.map { (name, pair) in (name, pair.0, pair.1) }
@@ -333,7 +335,7 @@ struct StatisticsView: View {
         let formatter = ISO8601DateFormatter()
         for log in logsInRange {
             let date = formatter.string(from: log.date ?? Date())
-            let crop = log.crop?.name.map { LocalizationHelper.shared.localized($0) } ?? ""
+            let crop = log.crop?.name.map { localization.localized($0) } ?? ""
             csv += "\(date),\(CSVFormat.field(crop)),\(CSVFormat.field(log.note ?? ""))\n"
         }
 
@@ -358,10 +360,10 @@ struct StatisticsView: View {
     @ViewBuilder
     private func section(_ key: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(LocalizationHelper.shared.localized(key))
+            Text(localization.localized(key))
                 .font(.headline)
                 .padding(.horizontal)
-                .accessibilityLabel(LocalizationHelper.shared.localized(key))
+                .accessibilityLabel(localization.localized(key))
             content()
         }
     }

@@ -62,7 +62,9 @@ enum AeroPalette {
 
     // Texto
     static let textPrimary   = Color.aero(light: "0B1F33", dark: "FFFFFF")
-    static let textSecondary = Color.aero(light: "3A4B5E", dark: "FFFFFF", darkAlpha: 0.72)
+    static let textSecondary = Color.aero(light: "3A4B5E", dark: "FFFFFF", darkAlpha: 0.84)
+    static let textWarning = Color.aero(light: "9B3B17", dark: "FFB08A")
+    static let textSuccess = Color.aero(light: "17643C", dark: "8BE2AD")
     static let textInverse   = Color.aero(light: "FFFFFF", dark: "000814")
     /// Texto de enlaces y botones secundarios (azul con contraste suficiente en ambos modos).
     static let textAccent    = Color.aero(light: "0070B8", dark: "4CC9FF")

@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct MyCropsView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @EnvironmentObject var appState: AppState
     @Environment(\.managedObjectContext) private var viewContext
 
@@ -46,12 +48,12 @@ struct MyCropsView: View {
                             .frame(maxWidth: 220, maxHeight: 220)
                             .accessibilityHidden(true) // 👈 evita lectura doble
 
-                        Text(LocalizationHelper.shared.localized("mycrops_empty"))
+                        Text(localization.localized("mycrops_empty"))
                             .foregroundColor(.secondary)
                             .font(.headline)
                             .multilineTextAlignment(.center)
                             .padding()
-                            .accessibilityLabel(Text(LocalizationHelper.shared.localized("mycrops_empty")))
+                            .accessibilityLabel(Text(localization.localized("mycrops_empty")))
                     }
                 } else {
                     ScrollView {
@@ -60,18 +62,11 @@ struct MyCropsView: View {
                                 if let crop = uc.crop {
                                     NavigationLink(destination: CropDetailView(crop: crop)) {
                                         HStack(spacing: 16) {
-                                            // 🌱 Icono dinámico
-                                            Image(AssetName.cropImage(crop.imageName))
-                                                .resizable()
-                                                .scaledToFit()
-                                                .frame(width: 60, height: 60)
-                                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                                .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
-                                                .accessibilityHidden(true)
+                                            CropArtwork(crop: crop, width: 60, height: 60)
 
                                             VStack(alignment: .leading, spacing: 6) {
                                                 Text(
-                                                    LocalizationHelper.shared.localized(
+                                                    localization.localized(
                                                         crop.name ?? "crop_default"
                                                     )
                                                 )
@@ -80,7 +75,7 @@ struct MyCropsView: View {
                                                 .accessibilityHidden(true)
 
                                                 if let categoryKey = crop.category {
-                                                    Text(LocalizationHelper.shared.localized(categoryKey))
+                                                    Text(localization.localized(categoryKey))
                                                         .font(.subheadline)
                                                         .foregroundColor(AeroPalette.textPrimary.opacity(0.8))
                                                         .accessibilityHidden(true)
@@ -97,13 +92,13 @@ struct MyCropsView: View {
                                         // ♿ VoiceOver: Tarjeta como un solo elemento
                                         .accessibilityElement(children: .combine)
                                         .accessibilityLabel(
-                                            Text(LocalizationHelper.shared.localized(crop.name ?? "crop_default"))
+                                            Text(localization.localized(crop.name ?? "crop_default"))
                                         )
                                         .accessibilityValue(
-                                            Text(LocalizationHelper.shared.localized(crop.category ?? ""))
+                                            Text(localization.localized(crop.category ?? ""))
                                         )
                                         .accessibilityHint(
-                                            Text(LocalizationHelper.shared.localized("crop_open_detail"))
+                                            Text(localization.localized("crop_open_detail"))
                                         )
                                     }
                                 }
@@ -115,7 +110,7 @@ struct MyCropsView: View {
             }
         }
         .navigationTitle(
-            Text(LocalizationHelper.shared.localized("menu_my_crops"))
+            Text(localization.localized("menu_my_crops"))
                 .foregroundColor(AeroPalette.textPrimary)
         )
         .onAppear {

@@ -123,7 +123,7 @@ public struct RecommendationHelper {
                 if let userLevel = userExpertiseLevel {
                     if cropLevel <= userLevel {
                         score += 20
-                        reasons.append(String(format: LocalizationHelper.shared.localized("recommendations_reason_difficulty"), c.difficulty ?? LocalizationHelper.shared.localized("recommendations_reason_difficulty_default")))
+                        reasons.append(String(format: LocalizationHelper.shared.localized("recommendations_reason_difficulty"), LocalizationHelper.shared.localized(c.difficulty ?? "recommendations_reason_difficulty_default")))
                     } else {
                         score -= 6
                     }

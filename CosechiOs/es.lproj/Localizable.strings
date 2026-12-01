@@ -647,3 +647,16 @@
 "a11y_stats_tasks_value" = "Completadas %ld, Pendientes %ld, Atrasadas %ld";
 "a11y_stats_progress_value" = "Mostrando %ld registros de progreso en los últimos %@ días";
 "a11y_stats_all" = "todos";
+
+"dashboard_task_count" = "%d tareas";
+"dashboard_task_count_one" = "%d tarea";
+"dashboard_overdue_count_one" = "%d tarea vencida";
+"dashboard_progress_log_count" = "%d registros de progreso";
+"dashboard_progress_log_count_one" = "%d registro de progreso";
+"achievements_badges_count_one" = "%d insignia obtenida";
+"crop_steps_progress" = "%d de %d pasos completados";
+"crop_mark_task_complete" = "Marcar tarea como completada";
+"crop_step_days" = "%d días";
+"crop_step_days_one" = "%d día";
+"crop_estimated_duration_one" = "Duración estimada: %d día";
+"crop_germination_days_one" = "Germina en %d día";

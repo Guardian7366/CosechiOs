@@ -2,6 +2,8 @@ import SwiftUI
 import CoreData
 
 struct AchievementsSummaryView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var theme: AeroTheme
     let userID: UUID?
@@ -33,19 +35,19 @@ struct AchievementsSummaryView: View {
                     Text("\(level)")
                         .font(.headline)
                         .foregroundColor(.primary)
-                        .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_level_label"), level)))
+                        .accessibilityLabel(Text(String(format: localization.localized("achievements_level_label"), level)))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(xp) XP")
                         .font(.subheadline)
-                        .foregroundColor(theme.accent)
-                        .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("a11y_xp"), xp)))
+                        .foregroundStyle(AeroPalette.textAccent)
+                        .accessibilityLabel(Text(String(format: localization.localized("a11y_xp"), xp)))
 
-                    Text(String(format: LocalizationHelper.shared.localized("achievements_badges_count"), badgesCount))
+                    Text(localization.count("achievements_badges_count", badgesCount))
                         .font(.caption)
-                        .foregroundColor(.secondary)
-                        .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_badges_count"), badgesCount)))
+                        .foregroundStyle(AeroPalette.textSecondary)
+                        .accessibilityLabel(Text(localization.count("achievements_badges_count", badgesCount)))
                 }
                 Spacer()
             }

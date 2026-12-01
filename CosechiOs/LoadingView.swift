@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct LoadingView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var theme: AeroTheme
     @Environment(\.managedObjectContext) private var viewContext
@@ -47,7 +49,7 @@ struct LoadingView: View {
                             HStack {
                                 Text("\(Int(progress * 100))%")
                                     .font(.subheadline).bold()
-                                    .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("progress_percent"), Int(progress * 100))))
+                                    .accessibilityLabel(Text(String(format: localization.localized("progress_percent"), Int(progress * 100))))
 
                                 Spacer()
 

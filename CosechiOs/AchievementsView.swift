@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct AchievementsView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var theme: AeroTheme
 
@@ -24,10 +26,10 @@ struct AchievementsView: View {
                 .padding()
             }
         }
-        .navigationTitle(LocalizationHelper.shared.localized("achievements_title"))
+        .navigationTitle(localization.localized("achievements_title"))
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(LocalizationHelper.shared.localized("achievements_title"))
+                Text(localization.localized("achievements_title"))
                     .aeroTextPrimary(theme)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -59,12 +61,12 @@ struct AchievementsView: View {
                     .font(.system(size: 46, weight: .bold))
                     .aeroTextPrimary(theme)
                     .shadow(color: .green.opacity(0.5), radius: 3, x: 0, y: 1)
-                    .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_level_label"), level)))
+                    .accessibilityLabel(Text(String(format: localization.localized("achievements_level_label"), level)))
 
                 Text("\(xp) XP")
                     .font(.subheadline)
                     .foregroundColor(theme.accent)
-                    .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("a11y_xp"), xp)))
+                    .accessibilityLabel(Text(String(format: localization.localized("a11y_xp"), xp)))
             }
             .frame(maxWidth: .infinity)
         }
@@ -86,14 +88,14 @@ struct AchievementsView: View {
                     .frame(height: 14)
                     .tint(theme.mint)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .accessibilityValue(Text(String(format: LocalizationHelper.shared.localized("achievements_percent_complete"), Int(progress * 100))))
+                    .accessibilityValue(Text(String(format: localization.localized("achievements_percent_complete"), Int(progress * 100))))
 
                 HStack {
-                    Text(String(format: LocalizationHelper.shared.localized("achievements_progress_pct"), Int(progress * 100)))
+                    Text(String(format: localization.localized("achievements_progress_pct"), Int(progress * 100)))
                         .font(.caption)
                         .aeroTextSecondary(theme)
                     Spacer()
-                    Text(String(format: LocalizationHelper.shared.localized("achievements_level_next"), level + 1))
+                    Text(String(format: localization.localized("achievements_level_next"), level + 1))
                         .font(.caption)
                         .aeroTextSecondary(theme)
                 }

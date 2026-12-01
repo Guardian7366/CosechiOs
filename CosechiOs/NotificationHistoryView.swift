@@ -3,6 +3,8 @@ import SwiftUI
 import CoreData
 
 struct NotificationHistoryView: View {
+    @Environment(\.locale) private var appLocale
+    private var localization: LocalizationHelper { LocalizationHelper(language: appLocale.identifier) }
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var theme: AeroTheme
     @EnvironmentObject var appState: AppState
@@ -21,7 +23,7 @@ struct NotificationHistoryView: View {
 
     private func typeTitle(_ type: String) -> String {
         let key = "history_type_\(type)"
-        let text = LocalizationHelper.shared.localized(key)
+        let text = localization.localized(key)
         return text == key ? type.capitalized : text
     }
 
