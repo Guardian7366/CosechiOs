@@ -12,9 +12,18 @@ enum UserDataExport {
     static func json(for user: User,
                      displayName: (String) -> String = { LocalizationHelper.shared.localized($0) }) throws -> Data {
         let iso = ISO8601DateFormatter()
-        func date(_ d: Date?) -> Any { d.map { iso.string(from: $0) } ?? NSNull() }
-        func text(_ s: String?) -> Any { s ?? NSNull() }
-        func name(_ crop: Crop?) -> Any { crop?.name.map(displayName) ?? NSNull() }
+        func date(_ d: Date?) -> Any {
+            guard let d = d else { return NSNull() }
+            return iso.string(from: d)
+        }
+        func text(_ s: String?) -> Any {
+            guard let s = s else { return NSNull() }
+            return s
+        }
+        func name(_ crop: Crop?) -> Any {
+            guard let key = crop?.name else { return NSNull() }
+            return displayName(key)
+        }
 
         let tasks = ((user.tasks as? Set<TaskEntity>) ?? []).sorted { ($0.dueDate ?? .distantPast) < ($1.dueDate ?? .distantPast) }
         let logs = ((user.progressLogs as? Set<ProgressLog>) ?? []).sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }

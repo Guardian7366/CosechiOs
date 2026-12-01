@@ -83,7 +83,9 @@ extension NotificationLogHelper {
         let existing = Set(((try? context.fetch(existingFetch)) ?? []).compactMap { $0.id })
 
         var created = 0
-        for (item, id) in zip(items, ids) where !existing.contains(id) {
+        var seen = existing
+        for (item, id) in zip(items, ids) where !seen.contains(id) {
+            seen.insert(id)
             let log = NotificationLog(context: context)
             log.id = id
             log.title = item.title
