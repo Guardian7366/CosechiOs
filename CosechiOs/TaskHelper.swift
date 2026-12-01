@@ -14,14 +14,15 @@ struct TaskHelper {
                     DispatchQueue.main.async { completion?() }
                     return
                 }
-                t.status = (t.status == "completed") ? "pending" : "completed"
-                t.updatedAt = Date()
-                try context.save()
-                // Completada → sin recordatorio; de vuelta a pendiente → se reprograma.
                 if t.status == "completed" {
-                    NotificationHelper.cancelNotification(for: t)
-                } else {
+                    // De vuelta a pendiente → se reprograma su recordatorio.
+                    t.status = "pending"
+                    t.updatedAt = Date()
+                    try context.save()
                     NotificationHelper.scheduleNotification(for: t)
+                } else {
+                    // Completar (y, si es periódica, crear la siguiente repetición).
+                    try complete(t, in: context)
                 }
                 print("✅ TaskHelper.toggleCompletion: \(String(describing: t.title)) -> \(t.status ?? "")")
                 DispatchQueue.main.async { completion?() }
@@ -41,10 +42,7 @@ struct TaskHelper {
                 guard let t = try context.existingObject(with: objectID) as? TaskEntity else {
                     DispatchQueue.main.async { completion?() }; return
                 }
-                t.status = "completed"
-                t.updatedAt = Date()
-                NotificationHelper.cancelNotification(for: t)
-                try context.save()
+                try complete(t, in: context)
                 print("✅ TaskHelper.completeTask(objectID): \(t.title ?? "no title")")
                 DispatchQueue.main.async { completion?() }
             } catch {
@@ -57,15 +55,11 @@ struct TaskHelper {
     /// Marca la tarea como completada (usando TaskEntity directo)
     static func completeTask(_ task: TaskEntity, context: NSManagedObjectContext) {
         context.perform {
-            task.status = "completed"
-            task.updatedAt = Date()
-            NotificationHelper.cancelNotification(for: task)
             do {
-                try context.save()
+                try complete(task, in: context)
                 print("✅ TaskHelper.completeTask(entity): \(task.title ?? "—")")
             } catch {
                 print("❌ TaskHelper.completeTask(entity) error: \(error)")
-                context.rollback()
             }
         }
     }

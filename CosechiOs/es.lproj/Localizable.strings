@@ -472,7 +472,7 @@
 "task_days_before" = "Días antes:";
 
 /* Prefijo para fechas relativas */
-"task_due_prefix" = "Vence en";
+"task_due_prefix" = "Vence:";
 
 /* Métrica de logs de progreso en dashboard */
 "dashboard_metrics_progresslogs" = "Registros de progreso";
@@ -590,3 +590,7 @@
 "error_invalid_credentials" = "Correo o contraseña incorrectos.";
 "error_password_short" = "La contraseña debe tener al menos 8 caracteres.";
 "error_invalid_email" = "Escribe un correo válido, por ejemplo nombre@correo.com.";
+
+/* Lista de tareas */
+"task_section_overdue" = "Atrasadas";
+"task_section_no_date" = "Sin fecha";
