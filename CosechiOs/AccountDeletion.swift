@@ -21,8 +21,11 @@ enum AccountDeletion {
             progress.step = nil
             context.delete(progress)
         }
+        // Los recordatorios se cancelan solo después de guardar: si el guardado falla la cuenta sigue
+        // existiendo y sus tareas deben seguir avisando.
+        var taskIDs: [UUID] = []
         for task in (user.tasks as? Set<TaskEntity>) ?? [] {
-            NotificationHelper.cancelNotification(for: task)
+            if let id = task.taskID { taskIDs.append(id) }
             context.delete(task)
         }
         for log in (user.progressLogs as? Set<ProgressLog>) ?? [] { context.delete(log) }
@@ -40,7 +43,9 @@ enum AccountDeletion {
             throw error
         }
 
-        // Después de guardar: si el guardado falla, la cuenta sigue existiendo y conserva su contraseña.
+        // Después de guardar: si el guardado falla, la cuenta sigue existiendo y conserva su contraseña
+        // y sus recordatorios.
+        taskIDs.forEach { NotificationHelper.cancelNotification(taskID: $0) }
         if let email = email {
             try? KeychainHelper.deletePasswordPayload(email: email)
         }
