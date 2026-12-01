@@ -4,6 +4,7 @@
 
 import Foundation
 import CoreData
+import CryptoKit
 
 /// Grupo de la lista "Todas las tareas". Cada tarea cae en exactamente uno.
 enum TaskSection: Int, CaseIterable, Comparable {
@@ -36,8 +37,10 @@ enum TaskRecurrence {
 
     /// Fecha de la siguiente repetición de una tarea periódica: la primera, contando desde `due`
     /// de uno en uno según la regla ("daily", "weekly", "monthly"), que sea posterior a `now`.
-    /// Devuelve `nil` si la tarea no se repite. Cada paso se calcula desde la fecha original
-    /// (no desde la anterior) para que un mensual del 31 no se quede en el 28 para siempre.
+    /// Devuelve `nil` si la tarea no se repite. Los pasos se cuentan desde `due`, así que dentro de
+    /// una misma llamada un mensual del 31 vuelve al 31 tras un mes corto. Limitación conocida: la tarea
+    /// solo guarda su fecha actual, así que tras completar una repetición cuyo día fue ajustado
+    /// (31 → 28 en febrero) las siguientes parten del día ajustado.
     static func nextDueDate(after due: Date, rule: String?, now: Date = Date(), calendar: Calendar = .current) -> Date? {
         let component: Calendar.Component
         let step: Int
@@ -69,9 +72,10 @@ extension TaskHelper {
         var next: TaskEntity?
         if let due = task.dueDate,
            let nextDue = TaskRecurrence.nextDueDate(after: due, rule: task.recurrenceRule, now: now),
-           !pendingTaskExists(like: task, dueDate: nextDue, in: context) {
+           let nextID = successorID(of: task, dueDate: nextDue),
+           !taskExists(withID: nextID, in: context) {
             let t = TaskEntity(context: context)
-            t.taskID = UUID()
+            t.taskID = nextID
             t.title = task.title
             t.details = task.details
             t.dueDate = nextDue
@@ -97,12 +101,20 @@ extension TaskHelper {
         return next
     }
 
-    /// Evita duplicar la repetición si se completa, se desmarca y se vuelve a completar.
-    private static func pendingTaskExists(like task: TaskEntity, dueDate: Date, in context: NSManagedObjectContext) -> Bool {
-        guard let user = task.user, let title = task.title else { return false }
+    /// Identificador de la repetición, derivado de la tarea anterior y de su fecha. Es el mismo cada vez
+    /// que se completa esa misma tarea, así que completar, desmarcar y volver a completar no duplica,
+    /// y otra tarea distinta (aunque se llame igual) nunca se confunde con ella.
+    static func successorID(of task: TaskEntity, dueDate: Date) -> UUID? {
+        guard let id = task.taskID else { return nil }
+        let seed = "\(id.uuidString)|\(Int64(dueDate.timeIntervalSince1970))"
+        let bytes = Array(SHA256.hash(data: Data(seed.utf8)).prefix(16))
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
+
+    private static func taskExists(withID id: UUID, in context: NSManagedObjectContext) -> Bool {
         let fr: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
-        fr.predicate = NSPredicate(format: "user == %@ AND title == %@ AND status == %@ AND dueDate == %@",
-                                   user, title, "pending", dueDate as NSDate)
+        fr.predicate = NSPredicate(format: "taskID == %@", id as CVarArg)
         fr.fetchLimit = 1
         return ((try? context.count(for: fr)) ?? 0) > 0
     }

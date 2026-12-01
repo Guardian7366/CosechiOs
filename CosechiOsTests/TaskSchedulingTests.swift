@@ -82,7 +82,7 @@ struct TaskRecurrenceTests {
         #expect(TaskRecurrence.nextDueDate(after: due, rule: "weekly", now: now, calendar: calendar) == date(2030, 5, 15, 9))
     }
 
-    @Test func monthlyOnThe31stDoesNotDriftToThe28th() {
+    @Test func monthlyOnThe31stComesBackToThe31stWithinOneCall() {
         let due = date(2030, 1, 31, 9)
         let now = date(2030, 2, 15)
         // Febrero no tiene 31: Calendar lo lleva al 28, pero marzo vuelve al 31.
@@ -169,5 +169,21 @@ struct TaskCompletionTests {
         try TaskHelper.complete(task, in: context, now: now)
 
         #expect(try allTasks(in: context).count == 2)
+    }
+
+    @Test func unrelatedTaskWithSameTitleAndDateDoesNotBlockTheSuccessor() throws {
+        let context = makeContext()
+        let user = makeUser(in: context)
+        let now = Date()
+        let due = now.addingTimeInterval(-3600)
+        let a = makeTask(title: "Regar", due: due, rule: "daily", user: user, in: context)
+        let b = makeTask(title: "Regar", due: due, rule: "daily", user: user, in: context)
+
+        let nextA = try TaskHelper.complete(a, in: context, now: now)
+        let nextB = try TaskHelper.complete(b, in: context, now: now)
+
+        #expect(nextA != nil)
+        #expect(nextB != nil)
+        #expect(try allTasks(in: context).count == 4)
     }
 }
