@@ -1,0 +1,4 @@
+/* System permission prompts */
+"NSCameraUsageDescription" = "Used to take photos that help identify pests or the condition of your crop.";
+"NSLocationWhenInUseUsageDescription" = "CosechiOS uses your approximate location, only while you use the app, to recommend crops for your local weather. It is optional.";
+"NSPhotoLibraryAddUsageDescription" = "Used to save and select photos of your crops.";

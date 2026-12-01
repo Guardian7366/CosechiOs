@@ -1,0 +1,4 @@
+/* Permisos del sistema (el valor base está en el proyecto, en español) */
+"NSCameraUsageDescription" = "Se usa para tomar fotos que ayuden a identificar plagas o estado del cultivo.";
+"NSLocationWhenInUseUsageDescription" = "CosechiOS usa tu ubicación aproximada, solo mientras usas la app, para recomendarte cultivos según el clima de tu zona. Es opcional.";
+"NSPhotoLibraryAddUsageDescription" = "Se usa para guardar/seleccionar fotos de tus cultivos.";

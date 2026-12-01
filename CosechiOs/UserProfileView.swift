@@ -35,6 +35,7 @@ struct UserProfileView: View {
     @State private var exportDocument = JSONFileDocument(data: Data())
     @State private var alertMessage = ""
     @State private var showDeleteConfirm = false
+    @State private var showDeleteAccountConfirm = false
 
     // Progress
     @State private var isUploadingImage = false
@@ -128,6 +129,18 @@ struct UserProfileView: View {
                     imageRefreshID = UUID()
                 }
                 Button(LocalizedStringKey("cancel"), role: .cancel) {}
+            }
+            .confirmationDialog(
+                LocalizedStringKey("profile_delete_account_confirm"),
+                isPresented: $showDeleteAccountConfirm,
+                titleVisibility: .visible
+            ) {
+                Button(LocalizedStringKey("profile_delete_account_action"), role: .destructive) {
+                    deleteAccount()
+                }
+                Button(LocalizedStringKey("cancel"), role: .cancel) {}
+            } message: {
+                Text(LocalizedStringKey("profile_delete_account_message"))
             }
             .onAppear(perform: loadUserAndConfig)
         }
@@ -330,6 +343,19 @@ struct UserProfileView: View {
                     }
                 }
                 .accessibilityLabel(Text("logout"))
+
+                Button(role: .destructive) {
+                    showDeleteAccountConfirm = true
+                } label: {
+                    HStack {
+                        Image(systemName: "person.crop.circle.badge.xmark")
+                            .foregroundColor(.red)
+                        Text(LocalizedStringKey("profile_delete_account"))
+                            .foregroundColor(.red)
+                        Spacer()
+                    }
+                }
+                .accessibilityLabel(Text("profile_delete_account"))
             }
         }
     }
@@ -411,6 +437,20 @@ struct UserProfileView: View {
             showExporter = true
         } catch {
             alertMessage = String(format: LocalizationHelper.shared.localized("profile_export_error"), error.localizedDescription)
+            showAlert = true
+        }
+    }
+
+    /// Borra la cuenta con sesión abierta y todos sus datos, y vuelve a la pantalla de inicio.
+    private func deleteAccount() {
+        guard let target = user else { return }
+        do {
+            try AccountDeletion.delete(target, context: viewContext)
+            user = nil
+            config = nil
+            appState.signOut()
+        } catch {
+            alertMessage = String(format: LocalizationHelper.shared.localized("profile_delete_account_error"), error.localizedDescription)
             showAlert = true
         }
     }
