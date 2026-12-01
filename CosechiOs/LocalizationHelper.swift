@@ -15,3 +15,11 @@ final class LocalizationHelper {
         return NSLocalizedString(key, tableName: nil, bundle: bundle, value: key, comment: comment)
     }
 }
+
+extension Date {
+    /// Fecha con el idioma elegido en la app (no con el del sistema).
+    func appFormatted(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
+        let lang = UserDefaults.standard.string(forKey: "appLanguage") ?? "es"
+        return self.formatted(Date.FormatStyle(date: date, time: time, locale: Locale(identifier: lang)))
+    }
+}

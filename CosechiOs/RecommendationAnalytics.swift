@@ -4,16 +4,19 @@ struct RecommendationAnalytics {
     private static let shownKey = "rec_analytics_shown_v1"
     private static let acceptedKey = "rec_analytics_accepted_v1"
 
+    /// Tope de registros guardados (los más recientes): antes la lista crecía sin límite.
+    private static let maxEntries = 500
+
     static func logShown(cropID: UUID) {
         var arr = (UserDefaults.standard.array(forKey: shownKey) as? [String]) ?? []
         arr.append(cropID.uuidString)
-        UserDefaults.standard.set(arr, forKey: shownKey)
+        UserDefaults.standard.set(Array(arr.suffix(maxEntries)), forKey: shownKey)
     }
 
     static func logAccepted(cropID: UUID) {
         var arr = (UserDefaults.standard.array(forKey: acceptedKey) as? [String]) ?? []
         arr.append(cropID.uuidString)
-        UserDefaults.standard.set(arr, forKey: acceptedKey)
+        UserDefaults.standard.set(Array(arr.suffix(maxEntries)), forKey: acceptedKey)
     }
 
     static func getShownCount() -> Int {

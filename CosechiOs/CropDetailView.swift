@@ -17,7 +17,6 @@ struct CropDetailView: View {
     @State private var showingTaskSheet = false
     @State private var showingSowingSheet = false
     @State private var stepProgress: [UUID: Bool] = [:]
-    @State private var seasonalTipSent = false
 
     @State private var progressLogs: [ProgressLog] = []
     @State private var showingAddProgress = false
@@ -216,6 +215,7 @@ extension CropDetailView {
         }
         .buttonStyle(.borderedProminent)
         .tint(isInCollection ? .red : .green)
+        .accessibilityHint(Text(LocalizationHelper.shared.localized("crop_collection_hint")))
 
         if isInCollection {
             Button { showingSowingSheet = true } label: {
@@ -231,12 +231,7 @@ extension CropDetailView {
             }
             .buttonStyle(.borderedProminent)
             .tint(.blue)
-            .accessibilityLabel(
-                Text(isInCollection
-                     ? LocalizationHelper.shared.localized("crop_remove_my")
-                     : LocalizationHelper.shared.localized("crop_add_my"))
-            )
-            .accessibilityHint(Text(LocalizationHelper.shared.localized("crop_collection_hint")))
+            .accessibilityLabel(Text(LocalizationHelper.shared.localized("crop_add_task")))
         }
     }
 
@@ -255,7 +250,7 @@ extension CropDetailView {
                             .foregroundColor(AeroPalette.textPrimary)
 
                         if let date = task.dueDate {
-                            Text("⏰ \(date.formatted(date: .abbreviated, time: .shortened))")
+                            Text("⏰ \(date.appFormatted(date: .abbreviated, time: .shortened))")
                                 .font(.caption)
                                 .foregroundColor(AeroPalette.textPrimary.opacity(0.7))
                         }
@@ -593,14 +588,8 @@ extension CropDetailView {
 
     private func isRecommendedNow() -> Bool {
         guard let stored = crop.recommendedSeasons as? [String], !stored.isEmpty else { return false }
-        let currentMonth = Calendar.current.component(.month, from: Date())
-        let currentSeason: String
-        switch currentMonth {
-        case 3...5: currentSeason = "season_spring"
-        case 6...8: currentSeason = "season_summer"
-        case 9...11: currentSeason = "season_autumn"
-        default: currentSeason = "season_winter"
-        }
+        // Misma lógica que el recomendador y el calendario: respeta el hemisferio si hay latitud conocida.
+        let currentSeason = "season_" + RecommendationHelper.currentSeasonKey(latitude: ClimateCache.load()?.latitude)
         return stored.contains(currentSeason)
     }
 }

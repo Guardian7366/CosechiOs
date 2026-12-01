@@ -16,6 +16,7 @@ struct AddTaskView: View {
     @State private var recurrence: String = "none"
     @State private var useRelative: Bool = false
     @State private var relativeDays: Int = 0
+    @State private var showSaveError = false
 
     var body: some View {
         NavigationStack {
@@ -51,6 +52,11 @@ struct AddTaskView: View {
                                 Toggle(LocalizationHelper.shared.localized("task_reminder"), isOn: $reminder)
                                     .foregroundColor(AeroPalette.textPrimary)
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_reminder")))
+                                if reminder && !NotificationHelper.shouldSchedule(fireDate: NotificationHelper.reminderDate(dueDate: dueDate, relativeDays: useRelative ? relativeDays : 0), recurrence: recurrence) {
+                                    Text(LocalizationHelper.shared.localized("task_reminder_past_hint"))
+                                        .font(.footnote)
+                                        .foregroundColor(.orange)
+                                }
                             }
                         }
 
@@ -101,6 +107,9 @@ struct AddTaskView: View {
                 }
             }
             .navigationTitle(LocalizationHelper.shared.localized("task_new"))
+            .alert(LocalizationHelper.shared.localized("task_save_error"), isPresented: $showSaveError) {
+                Button(LocalizationHelper.shared.localized("ok"), role: .cancel) {}
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(LocalizationHelper.shared.localized("cancel")) { dismiss() }
@@ -150,6 +159,7 @@ struct AddTaskView: View {
             dismiss()
         } catch {
             viewContext.rollback()
+            showSaveError = true
         }
     }
 }

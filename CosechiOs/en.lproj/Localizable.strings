@@ -613,3 +613,37 @@
 "profile_delete_account_message" = "Your account, tasks, journal, collection and statistics will be erased from this device. This cannot be undone.";
 "profile_delete_account_action" = "Delete account and data";
 "profile_delete_account_error" = "Could not delete the account: %@";
+
+/* Tareas: avisos de guardado y recordatorio */
+"task_save_error" = "The task could not be saved. Please try again.";
+"task_reminder_past_hint" = "That time has already passed, so no reminder will be scheduled.";
+
+/* Accesibilidad (VoiceOver) */
+"a11y_log_note_add" = "Enter a progress note for your crop";
+"a11y_log_category_add" = "Select the category for this progress";
+"a11y_log_photo_remove" = "Removes the selected photo";
+"a11y_log_photo_add" = "Adds a photo to your progress";
+"a11y_log_save_add" = "Saves this progress to your history";
+"a11y_log_picker_add" = "Select a photo from your library";
+"a11y_log_note_edit" = "Edit the progress note for your crop";
+"a11y_log_category_edit" = "Select a category for the edited progress";
+"a11y_log_photo_selected" = "Photo selected for this progress";
+"a11y_log_photo_add_edit" = "Adds a photo to the progress";
+"a11y_log_save_edit" = "Saves the changes made to this progress";
+"a11y_log_picker_edit" = "Select a photo from your library";
+"a11y_register_button" = "Creates a new account with the entered details";
+"a11y_stats_export" = "Export statistics as CSV";
+"a11y_stats_tasks_chart" = "Tasks chart";
+"a11y_stats_progress_chart" = "Progress chart";
+"a11y_stats_top_crops" = "Most frequent crops";
+"a11y_stats_notif_actions" = "Notification actions";
+"a11y_profile_achievements" = "View all achievements";
+"a11y_profile_language" = "Select the app language";
+"a11y_profile_notifications" = "Turn all notifications on or off";
+"a11y_profile_photo" = "Profile photo";
+"a11y_profile_avatar_default" = "Default profile avatar";
+"a11y_profile_preview" = "Preview of the selected image";
+"a11y_profile_save_photo" = "Save image as profile photo";
+"a11y_stats_tasks_value" = "Completed %ld, Pending %ld, Overdue %ld";
+"a11y_stats_progress_value" = "Showing %ld progress entries in the last %@ days";
+"a11y_stats_all" = "all";

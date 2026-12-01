@@ -72,7 +72,7 @@ struct RegisterView: View {
                 HStack {
                     if showPassword {
                         TextField("register_password", text: $password)
-                            .textContentType(.oneTimeCode)
+                            .textContentType(.newPassword)
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                             .aeroTextField()
@@ -80,7 +80,7 @@ struct RegisterView: View {
                             .accessibilityHint(Text("a11y_enter_password"))
                     } else {
                         SecureField("register_password", text: $password)
-                            .textContentType(.oneTimeCode)
+                            .textContentType(.newPassword)
                             .aeroTextField()
                             .accessibilityLabel("register_password")
                             .accessibilityHint(Text("a11y_enter_password"))
@@ -98,7 +98,7 @@ struct RegisterView: View {
                 HStack {
                     if showConfirmPassword {
                         TextField("register_confirm_password", text: $confirmPassword)
-                            .textContentType(.oneTimeCode)
+                            .textContentType(.newPassword)
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                             .aeroTextField()
@@ -106,7 +106,7 @@ struct RegisterView: View {
                             .accessibilityHint(Text("a11y_reenter_password"))
                     } else {
                         SecureField("register_confirm_password", text: $confirmPassword)
-                            .textContentType(.oneTimeCode)
+                            .textContentType(.newPassword)
                             .aeroTextField()
                             .accessibilityLabel("register_confirm_password")
                             .accessibilityHint(Text("a11y_reenter_password"))
@@ -147,7 +147,7 @@ struct RegisterView: View {
                 .buttonStyle(.aeroPrimary)
                 .disabled(isLoading)
                 .accessibilityLabel("register_button")
-                .accessibilityHint("Crea una nueva cuenta con los datos ingresados")
+                .accessibilityHint("a11y_register_button")
 
                 Spacer()
             }

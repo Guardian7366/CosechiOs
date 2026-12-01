@@ -68,12 +68,6 @@ struct StatisticsView: View {
             return userLogs.filter { ($0.date ?? Date.distantPast) >= th }
         } else { return userLogs }
     }
-    private var tasksInRange: [TaskEntity] {
-        if let th = dateThreshold() {
-            return userTasks.filter { ($0.createdAt ?? Date.distantPast) >= th }
-        } else { return userTasks }
-    }
-
     var body: some View {
         FrutigerAeroBackground {
             ScrollView {
@@ -107,7 +101,7 @@ struct StatisticsView: View {
                             }
                             .font(.caption)
                             .accessibilityLabel(LocalizationHelper.shared.localized("statistics_export_csv"))
-                            .accessibilityHint("Exportar estadísticas en formato CSV")
+                            .accessibilityHint("a11y_stats_export")
                         }
                     }
                     .padding(.horizontal)
@@ -129,8 +123,8 @@ struct StatisticsView: View {
                                 PieChartView(completed: completedCount, pending: pendingCount, overdue: overdueCount)
                                     .frame(width: 180, height: 180)
                                     .accessibilityElement(children: .ignore)
-                                    .accessibilityLabel("Gráfico de tareas")
-                                    .accessibilityValue("Completadas \(completedCount), Pendientes \(pendingCount), Atrasadas \(overdueCount)")
+                                    .accessibilityLabel("a11y_stats_tasks_chart")
+                                    .accessibilityValue(Text(String(format: LocalizationHelper.shared.localized("a11y_stats_tasks_value"), completedCount, pendingCount, overdueCount)))
 
                                 VStack(alignment: .leading, spacing: 8) {
                                     metricRow(color: .green, value: completedCount, key: "statistics_metrics_completed")
@@ -151,8 +145,8 @@ struct StatisticsView: View {
                             LogsLineChart(logs: logsInRange, days: selectedRange == .all ? 30 : selectedRange.rawValue)
                                 .frame(height: 240)
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Gráfico de progreso")
-                                .accessibilityValue("Mostrando \(logsInRange.count) registros de progreso en los últimos \(selectedRange.rawValue == 0 ? "todos" : "\(selectedRange.rawValue)") días")
+                                .accessibilityLabel("a11y_stats_progress_chart")
+                                .accessibilityValue(Text(String(format: LocalizationHelper.shared.localized("a11y_stats_progress_value"), logsInRange.count, selectedRange.rawValue == 0 ? LocalizationHelper.shared.localized("a11y_stats_all") : "\(selectedRange.rawValue)")))
                         }
                     }
 
@@ -186,7 +180,7 @@ struct StatisticsView: View {
                                 }
                                 .frame(height: min(240, CGFloat(top.count * 40)))
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Cultivos más frecuentes")
+                                .accessibilityLabel("a11y_stats_top_crops")
                                 .accessibilityValue(top.map { "\($0.name): \($0.count)" }.joined(separator: ", "))
                             }
                         }
@@ -222,7 +216,7 @@ struct StatisticsView: View {
                                 }
                                 .frame(height: 200)
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Acciones de notificaciones")
+                                .accessibilityLabel("a11y_stats_notif_actions")
                                 .accessibilityValue(actionCounts.map { "\($0.key): \($0.value)" }.joined(separator: ", "))
                             }
                         }

@@ -55,7 +55,7 @@ struct NotificationHistoryView: View {
                                             .font(.caption2)
                                             .foregroundColor(.secondary)
                                             .accessibilityLabel(Text("history_time_label"))
-                                            .accessibilityValue(Text(d.formatted(date: .abbreviated, time: .shortened)))
+                                            .accessibilityValue(Text(d.appFormatted(date: .abbreviated, time: .shortened)))
                                     }
                                 }
                                 Text(log.body ?? "")

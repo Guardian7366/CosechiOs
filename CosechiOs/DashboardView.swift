@@ -483,7 +483,7 @@ struct DashboardView: View {
         let title = task.title ?? LocalizationHelper.shared.localized("task_default")
         let dateString: String = {
             if let d = task.dueDate {
-                return d.formatted(date: .abbreviated, time: .omitted)
+                return d.appFormatted(date: .abbreviated, time: .omitted)
             }
             return ""
         }()
@@ -590,7 +590,7 @@ struct DashboardView: View {
 
     private func ProgressLogRow(log: ProgressLog) -> some View {
         let cropName = LocalizationHelper.shared.localized(log.crop?.name ?? "dashboard_progress_log_no_crop")
-        let dateText = (log.date ?? Date()).formatted(date: .abbreviated, time: .omitted)
+        let dateText = (log.date ?? Date()).appFormatted(date: .abbreviated, time: .omitted)
         let hasNote = (log.note ?? "").isEmpty == false
         let noteSummary = hasNote ? LocalizationHelper.shared.localized("crop_progress_has_note") : ""
 

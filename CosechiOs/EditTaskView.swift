@@ -20,6 +20,7 @@ struct EditTaskView: View {
 
     @State private var liveTask: TaskEntity?
     @State private var showMissingAlert = false
+    @State private var showSaveError = false
 
     var body: some View {
         NavigationStack {
@@ -55,6 +56,11 @@ struct EditTaskView: View {
                                 Toggle(LocalizationHelper.shared.localized("task_reminder"), isOn: $reminder)
                                     .foregroundColor(AeroPalette.textPrimary)
                                     .accessibilityLabel(Text(LocalizationHelper.shared.localized("task_reminder")))
+                                if reminder && !NotificationHelper.shouldSchedule(fireDate: NotificationHelper.reminderDate(dueDate: dueDate, relativeDays: useRelative ? relativeDays : 0), recurrence: recurrence) {
+                                    Text(LocalizationHelper.shared.localized("task_reminder_past_hint"))
+                                        .font(.footnote)
+                                        .foregroundColor(.orange)
+                                }
                             }
                         }
 
@@ -113,8 +119,8 @@ struct EditTaskView: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(LocalizationHelper.shared.localized("save")) {
-                        saveChanges()
-                        dismiss()
+                        // Si el guardado falla se queda en la pantalla y avisa (antes se cerraba sin decir nada).
+                        if saveChanges() { dismiss() } else { showSaveError = true }
                     }
                     // Igual que al crear: sin título no se puede guardar.
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -123,6 +129,9 @@ struct EditTaskView: View {
                 }
             }
             .onAppear(perform: loadLiveTask)
+            .alert(LocalizationHelper.shared.localized("task_save_error"), isPresented: $showSaveError) {
+                Button(LocalizationHelper.shared.localized("ok"), role: .cancel) {}
+            }
             .alert(LocalizationHelper.shared.localized("task_not_found"), isPresented: $showMissingAlert) {
                 Button(LocalizationHelper.shared.localized("ok"), role: .cancel) { dismiss() }
             } message: {
@@ -152,8 +161,10 @@ struct EditTaskView: View {
         }
     }
 
-    private func saveChanges() {
-        guard let t = liveTask else { return }
+    /// Devuelve `true` si los cambios quedaron guardados.
+    private func saveChanges() -> Bool {
+        guard let t = liveTask else { return false }
+        var saved = false
         viewContext.performAndWait {
             t.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
             t.details = details.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -167,6 +178,7 @@ struct EditTaskView: View {
             // Primero guardar; los avisos se programan con lo que quedó guardado.
             do {
                 try viewContext.save()
+                saved = true
                 if reminder {
                     NotificationHelper.reschedule(for: t)
                 } else {
@@ -176,5 +188,6 @@ struct EditTaskView: View {
                 viewContext.rollback()
             }
         }
+        return saved
     }
 }

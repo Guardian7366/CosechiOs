@@ -99,9 +99,7 @@ struct TaskCalendarView: View {
     }
 
     private func formattedDate(_ date: Date) -> String {
-        let df = DateFormatter()
-        df.dateStyle = .full
-        return df.string(from: date)
+        date.appFormatted(date: .complete, time: .omitted)
     }
 
     // MARK: - Row
