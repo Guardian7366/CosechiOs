@@ -43,21 +43,21 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             identifier: "task_reminder",
             actions: [completeAction, snoozeAction],
             intentIdentifiers: [],
-            options: []
+            options: [.customDismissAction] // para registrar en el historial lo que se descarta sin abrir la app
         )
 
         let cropCategory = UNNotificationCategory(
             identifier: "crop_tip",
             actions: [viewCropAction],
             intentIdentifiers: [],
-            options: []
+            options: [.customDismissAction] // para registrar en el historial lo que se descarta sin abrir la app
         )
 
         let tipsCategory = UNNotificationCategory(
             identifier: "tips_category",
             actions: [viewTipsAction],
             intentIdentifiers: [],
-            options: []
+            options: [.customDismissAction] // para registrar en el historial lo que se descarta sin abrir la app
         )
 
         center.setNotificationCategories([taskCategory, cropCategory, tipsCategory])
@@ -69,27 +69,29 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
 
         let id = response.notification.request.identifier
-        recordInHistory(response.notification)
 
         // iOS puede suspender la app en cuanto se llama a completionHandler: solo se llama
-        // cuando la acción ya terminó de guardarse / programarse.
+        // cuando la acción ya terminó de guardarse / programarse (y el historial, anotado).
         switch response.actionIdentifier {
         case "COMPLETE_TASK":
+            recordInHistory(response.notification)
             handleCompleteTask(id: id, done: completionHandler)
 
         case "SNOOZE_TASK":
+            recordInHistory(response.notification)
             handleSnoozeTask(id: id, done: completionHandler)
 
         case "VIEW_CROP":
             print("🔎 Abrir detalle de cultivo \(id)")
-            completionHandler()
+            recordInHistory(response.notification, then: completionHandler)
 
         case "VIEW_TIPS":
             print("💡 Abrir sección de tips")
-            completionHandler()
+            recordInHistory(response.notification, then: completionHandler)
 
         default:
-            completionHandler()
+            // Tocar el aviso o descartarlo (UNNotificationDismissActionIdentifier).
+            recordInHistory(response.notification, then: completionHandler)
         }
     }
 
@@ -102,10 +104,13 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// Guarda la notificación en el historial (sin duplicar si ya estaba).
-    private func recordInHistory(_ notification: UNNotification) {
+    private func recordInHistory(_ notification: UNNotification, then done: (() -> Void)? = nil) {
         let item = NotificationLogHelper.delivered(from: notification)
         let context = PersistenceController.shared.container.viewContext
-        context.perform { NotificationLogHelper.recordDelivered([item], context: context) }
+        context.perform {
+            NotificationLogHelper.recordDelivered([item], context: context)
+            done?()
+        }
     }
 
     /// El id puede ser el de la tarea o el de su notificación pospuesta ("<uuid>_snooze").
