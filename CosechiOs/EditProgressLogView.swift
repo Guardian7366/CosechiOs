@@ -54,7 +54,7 @@ struct EditProgressLogView: View {
                                         .cornerRadius(10)
                                         .foregroundColor(AeroPalette.textPrimary)
                                         .accessibilityLabel("progress_note")
-                                        .accessibilityHint("Edita la nota de progreso para tu cultivo")
+                                        .accessibilityHint("a11y_log_note_edit")
                                 }
                             }
                         }
@@ -74,7 +74,7 @@ struct EditProgressLogView: View {
                                 .pickerStyle(.menu)
                                 .foregroundColor(AeroPalette.textPrimary)
                                 .accessibilityLabel("progress_category")
-                                .accessibilityHint("Selecciona una categoría para el progreso editado")
+                                .accessibilityHint("a11y_log_category_edit")
                             }
                         }
 
@@ -91,18 +91,18 @@ struct EditProgressLogView: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(height: 200)
-                                            .accessibilityLabel("Foto seleccionada para el progreso")
+                                            .accessibilityLabel("a11y_log_photo_selected")
 
                                         Button("remove_photo") { image = nil }
                                             .foregroundColor(.red)
                                             .accessibilityLabel("remove_photo")
-                                            .accessibilityHint("Elimina la foto seleccionada")
+                                            .accessibilityHint("a11y_log_photo_remove")
                                     }
                                 } else {
                                     Button("add_photo") { showImagePicker = true }
                                         .buttonStyle(AeroButtonStyle(filled: false))
                                         .accessibilityLabel("add_photo")
-                                        .accessibilityHint("Agrega una foto al progreso")
+                                        .accessibilityHint("a11y_log_photo_add_edit")
                                 }
                             }
                         }
@@ -124,13 +124,13 @@ struct EditProgressLogView: View {
                     }
                     .disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && image == nil)
                     .accessibilityLabel("save")
-                    .accessibilityHint("Guarda los cambios realizados en este progreso")
+                    .accessibilityHint("a11y_log_save_edit")
                 }
             }
             .sheet(isPresented: $showImagePicker) {
                 ImagePicker(image: $image, sourceType: .photoLibrary)
                     .accessibilityLabel("image_picker")
-                    .accessibilityHint("Selecciona una foto desde tu biblioteca")
+                    .accessibilityHint("a11y_log_picker_edit")
             }
         }
     }

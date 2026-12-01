@@ -45,7 +45,7 @@ struct AddProgressLogView: View {
                                         .cornerRadius(10)
                                         .foregroundColor(AeroPalette.textPrimary)
                                         .accessibilityLabel("progress_note")
-                                        .accessibilityHint("Ingresa una nota de progreso para tu cultivo")
+                                        .accessibilityHint("a11y_log_note_add")
                                 }
                             }
                         }
@@ -65,7 +65,7 @@ struct AddProgressLogView: View {
                                 .pickerStyle(.menu)
                                 .foregroundColor(AeroPalette.textPrimary)
                                 .accessibilityLabel("progress_category")
-                                .accessibilityHint("Selecciona la categoría correspondiente al progreso")
+                                .accessibilityHint("a11y_log_category_add")
                             }
                         }
 
@@ -87,13 +87,13 @@ struct AddProgressLogView: View {
                                         Button("remove_photo") { image = nil }
                                             .foregroundColor(.red)
                                             .accessibilityLabel("remove_photo")
-                                            .accessibilityHint("Elimina la foto seleccionada")
+                                            .accessibilityHint("a11y_log_photo_remove")
                                     }
                                 } else {
                                     Button("add_photo") { showImagePicker = true }
                                         .buttonStyle(AeroButtonStyle(filled: false))
                                         .accessibilityLabel("add_photo")
-                                        .accessibilityHint("Agrega una foto a tu progreso")
+                                        .accessibilityHint("a11y_log_photo_add")
                                 }
                             }
                         }
@@ -115,13 +115,13 @@ struct AddProgressLogView: View {
                     }
                     .disabled(note.isEmpty && image == nil)
                     .accessibilityLabel("save")
-                    .accessibilityHint("Guarda este progreso en tu historial")
+                    .accessibilityHint("a11y_log_save_add")
                 }
             }
             .sheet(isPresented: $showImagePicker) {
                 ImagePicker(image: $image, sourceType: .photoLibrary)
                     .accessibilityLabel("image_picker")
-                    .accessibilityHint("Selecciona una foto de tu biblioteca")
+                    .accessibilityHint("a11y_log_picker_add")
             }
         }
     }

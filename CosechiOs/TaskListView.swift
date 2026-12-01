@@ -150,7 +150,7 @@ struct TaskListView: View {
                         .strikethrough(task.status == "completed")
 
                     if let due = task.dueDate {
-                        Text("\(LocalizationHelper.shared.localized("task_due_prefix")) \(due.formatted(date: .abbreviated, time: .shortened))")
+                        Text("\(LocalizationHelper.shared.localized("task_due_prefix")) \(due.appFormatted(date: .abbreviated, time: .shortened))")
                             .font(.caption)
                             .aeroTextSecondary(theme)
                     }
@@ -229,19 +229,6 @@ struct TaskListView: View {
                 print("❌ Error al eliminar tarea: \(error)")
                 viewContext.rollback()
             }
-            debugPrintCounts()
         }
-    }
-
-    private func debugPrintCounts() {
-        let tfr: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
-        let ufr: NSFetchRequest<User> = User.fetchRequest()
-        let cfr: NSFetchRequest<Crop> = Crop.fetchRequest()
-        let ucfr: NSFetchRequest<UserCollection> = UserCollection.fetchRequest()
-        let tcount = (try? viewContext.count(for: tfr)) ?? -1
-        let ucount = (try? viewContext.count(for: ufr)) ?? -1
-        let ccount = (try? viewContext.count(for: cfr)) ?? -1
-        let uccount = (try? viewContext.count(for: ucfr)) ?? -1
-        print("DEBUG counts -> Tasks:\(tcount) Users:\(ucount) Crops:\(ccount) UserCollections:\(uccount)")
     }
 }

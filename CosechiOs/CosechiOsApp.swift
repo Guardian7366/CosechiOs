@@ -121,6 +121,19 @@ struct AppRootView: View {
             // Lo que llegó con la app cerrada o en segundo plano pasa al historial de notificaciones.
             if phase == .active { NotificationLogHelper.syncDelivered(context: viewContext) }
         }
+        // Al abrir una cuenta se aplican su tema e idioma guardados (antes solo se cargaban al abrir Perfil,
+        // y la cuenta B heredaba el tema de la A).
+        .onReceive(NotificationCenter.default.publisher(for: .openTasksFromNotification)) { _ in
+            if appState.isAuthenticated { appState.selectedTab = .tasks }
+        }
+        .onChange(of: appState.currentUserID) { _, uid in
+            guard let uid = uid,
+                  let cfg = ConfigHelper.getOrCreateConfig(for: uid, context: viewContext) else { return }
+            theme.mode = cfg.theme ?? "Auto"
+            if let lang = cfg.language, !lang.isEmpty, lang != appState.appLanguage {
+                appState.appLanguage = lang
+            }
+        }
         .alert(LocalizedStringKey("store_reset_title"), isPresented: $showStoreResetNotice) {
             Button("OK") { UserDefaults.standard.set(false, forKey: StoreBackup.noticeKey) }
         } message: {

@@ -77,10 +77,10 @@ struct SowingCalendarView: View {
             let harvest = SowingPlanner.expectedHarvestDate(stages: SowingCalendarHelper.stages(for: crop), sowingDate: sowing)
             VStack(alignment: .leading, spacing: 6) {
                 Text(t(crop.name ?? "crop_default")).font(.headline)
-                Text("\(t("sowing_date_label")): \(sowing.formatted(date: .abbreviated, time: .omitted))")
+                Text("\(t("sowing_date_label")): \(sowing.appFormatted(date: .abbreviated, time: .omitted))")
                     .font(.subheadline)
                 if let harvest = harvest {
-                    Text("\(t("sowing_expected_harvest")): \(harvest.formatted(date: .abbreviated, time: .omitted))")
+                    Text("\(t("sowing_expected_harvest")): \(harvest.appFormatted(date: .abbreviated, time: .omitted))")
                         .font(.subheadline)
                 }
                 if !tasks.isEmpty {

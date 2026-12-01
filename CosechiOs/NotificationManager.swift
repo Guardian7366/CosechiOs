@@ -90,7 +90,12 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             recordInHistory(response.notification, then: completionHandler)
 
         default:
-            // Tocar el aviso o descartarlo (UNNotificationDismissActionIdentifier).
+            // Tocar el aviso (abre la pestaña de tareas) o descartarlo (UNNotificationDismissActionIdentifier).
+            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: .openTasksFromNotification, object: nil)
+                }
+            }
             recordInHistory(response.notification, then: completionHandler)
         }
     }
@@ -148,4 +153,9 @@ class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             NotificationHelper.snooze(task: task, minutes: 15, completion: finish)
         }
     }
+}
+
+extension Notification.Name {
+    /// Se publica cuando el usuario toca un aviso de tarea; la app responde abriendo la pestaña de tareas.
+    static let openTasksFromNotification = Notification.Name("openTasksFromNotification")
 }

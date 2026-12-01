@@ -32,7 +32,7 @@ struct AchievementsSummaryView: View {
 
                     Text("\(level)")
                         .font(.headline)
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                         .accessibilityLabel(Text(String(format: LocalizationHelper.shared.localized("achievements_level_label"), level)))
                 }
 

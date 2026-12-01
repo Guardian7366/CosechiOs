@@ -1,7 +1,6 @@
 // ExploreCropsView.swift
 import SwiftUI
 import CoreData
-import UIKit // usado para UIScreen.main.bounds.width (cálculo de ancho disponible)
 
 struct ExploreCropsView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -41,13 +40,8 @@ struct ExploreCropsView: View {
 
                 // 📌 Catálogo de cultivos
                 ScrollView {
-                    let screenW = UIScreen.main.bounds.width
-                    let totalHorizontalPadding = horizontalPadding * 2
-                    let totalGaps = CGFloat(columnsCount - 1) * interItemSpacing
-                    let availableWidth = max(0, screenW - totalHorizontalPadding - totalGaps)
-                    let itemWidth = floor(availableWidth / CGFloat(columnsCount))
-
-                    let gridColumns: [GridItem] = Array(repeating: GridItem(.fixed(itemWidth), spacing: interItemSpacing), count: columnsCount)
+                    // Columnas flexibles: se adaptan a iPad, multitarea y rotación sin leer el tamaño de pantalla.
+                    let gridColumns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: interItemSpacing), count: columnsCount)
 
                     if filteredCrops.isEmpty {
                         VStack(spacing: 8) {
@@ -71,7 +65,7 @@ struct ExploreCropsView: View {
                             ) {
                                 CropCardView(crop: crop)
                                     .environmentObject(theme)
-                                    .frame(width: itemWidth)
+                                    .frame(maxWidth: .infinity)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)

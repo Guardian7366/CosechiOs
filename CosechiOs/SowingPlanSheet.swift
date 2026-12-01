@@ -42,7 +42,7 @@ struct SowingPlanSheet: View {
                             HStack {
                                 Text(t(item.titleKey))
                                 Spacer()
-                                Text(item.dueDate.formatted(date: .abbreviated, time: .omitted))
+                                Text(item.dueDate.appFormatted(date: .abbreviated, time: .omitted))
                                     .foregroundColor(.secondary)
                             }
                             .accessibilityElement(children: .combine)
@@ -79,7 +79,7 @@ struct SowingPlanSheet: View {
                 Label(t("sowing_out_of_season"), systemImage: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange)
                 if let suggested = SowingPlanner.nextSuitableDate(from: sowingDate, recommendedSeasons: seasons, latitude: latitude) {
-                    Button(String(format: t("sowing_use_suggested"), suggested.formatted(date: .abbreviated, time: .omitted))) {
+                    Button(String(format: t("sowing_use_suggested"), suggested.appFormatted(date: .abbreviated, time: .omitted))) {
                         sowingDate = suggested
                     }
                 }

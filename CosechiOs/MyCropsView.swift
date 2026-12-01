@@ -148,24 +148,4 @@ struct MyCropsView: View {
             }
         }
     }
-
-    private func deleteItems(at offsets: IndexSet) {
-        viewContext.perform {
-            for index in offsets {
-                guard index < userCollections.count else { continue }
-                let collection = userCollections[index]
-                viewContext.delete(collection)
-            }
-            do {
-                try viewContext.save()
-            } catch {
-                print("❌ Error saving after delete: \(error)")
-                viewContext.rollback()
-            }
-            DispatchQueue.main.async {
-                loadUserCollections()
-                NotificationCenter.default.post(name: .userCollectionsChanged, object: nil)
-            }
-        }
-    }
 }

@@ -212,7 +212,7 @@ struct UserProfileView: View {
                             Text(LocalizedStringKey("profile_achievements_view_all"))
                                 .aeroTextPrimary(theme)
                         }
-                        .accessibilityHint(Text("Ver todos los logros"))
+                        .accessibilityHint(Text("a11y_profile_achievements"))
                     }
                 } else {
                     Text("—").aeroTextSecondary(theme)
@@ -237,7 +237,7 @@ struct UserProfileView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel(Text(LocalizedStringKey("profile_language")))
-                .accessibilityHint(Text("Selecciona el idioma de la aplicación"))
+                .accessibilityHint(Text("a11y_profile_language"))
             }
         }
     }
@@ -256,7 +256,7 @@ struct UserProfileView: View {
                     Text(LocalizedStringKey("profile_notifications"))
                         .aeroTextPrimary(theme)
                 }
-                .accessibilityHint(Text("Activa o desactiva todas las notificaciones"))
+                .accessibilityHint(Text("a11y_profile_notifications"))
 
                 if config?.notificationsEnabled ?? true {
                     Toggle(isOn: Binding(
@@ -369,14 +369,14 @@ struct UserProfileView: View {
                         Image(uiImage: ui)
                             .resizable()
                             .scaledToFill()
-                            .accessibilityLabel(Text("Foto de perfil"))
+                            .accessibilityLabel(Text("a11y_profile_photo"))
                     } else {
                         Image(systemName: "person.crop.circle.fill")
                             .resizable()
                             .scaledToFit()
                             .foregroundColor(AeroPalette.textSecondary)
                             .background(Circle().fill(theme.primaryStart).opacity(0.12))
-                            .accessibilityLabel(Text("Avatar de perfil predeterminado"))
+                            .accessibilityLabel(Text("a11y_profile_avatar_default"))
                     }
                 }
                 .frame(width: 120, height: 120)
@@ -426,6 +426,7 @@ struct UserProfileView: View {
             self.config = cfg
             appState.appLanguage = cfg.language ?? appState.appLanguage
             UserDefaults.standard.set(cfg.language, forKey: "appLanguage")
+            theme.mode = cfg.theme ?? "Auto"
         }
     }
 
@@ -577,7 +578,7 @@ struct AvatarEditorView: View {
                 .scaledToFit()
                 .clipShape(Circle())
                 .padding()
-                .accessibilityLabel(Text("Vista previa de la imagen seleccionada"))
+                .accessibilityLabel(Text("a11y_profile_preview"))
             Spacer()
             HStack {
                 Button(LocalizedStringKey("cancel")) { dismiss() }
@@ -587,7 +588,7 @@ struct AvatarEditorView: View {
                     onSave(image)
                     dismiss()
                 }
-                .accessibilityHint(Text("Guardar imagen como foto de perfil"))
+                .accessibilityHint(Text("a11y_profile_save_photo"))
             }
             .padding()
         }

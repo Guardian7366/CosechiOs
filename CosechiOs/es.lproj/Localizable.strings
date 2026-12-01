@@ -613,3 +613,37 @@
 "profile_delete_account_message" = "Se borrarán de este dispositivo tu cuenta, tus tareas, tu diario, tu colección y tus estadísticas. No se puede deshacer.";
 "profile_delete_account_action" = "Eliminar cuenta y datos";
 "profile_delete_account_error" = "No se pudo eliminar la cuenta: %@";
+
+/* Tareas: avisos de guardado y recordatorio */
+"task_save_error" = "No se pudo guardar la tarea. Inténtalo de nuevo.";
+"task_reminder_past_hint" = "La fecha ya pasó: no se programará el recordatorio.";
+
+/* Accesibilidad (VoiceOver) */
+"a11y_log_note_add" = "Ingresa una nota de progreso para tu cultivo";
+"a11y_log_category_add" = "Selecciona la categoría correspondiente al progreso";
+"a11y_log_photo_remove" = "Elimina la foto seleccionada";
+"a11y_log_photo_add" = "Agrega una foto a tu progreso";
+"a11y_log_save_add" = "Guarda este progreso en tu historial";
+"a11y_log_picker_add" = "Selecciona una foto de tu biblioteca";
+"a11y_log_note_edit" = "Edita la nota de progreso para tu cultivo";
+"a11y_log_category_edit" = "Selecciona una categoría para el progreso editado";
+"a11y_log_photo_selected" = "Foto seleccionada para el progreso";
+"a11y_log_photo_add_edit" = "Agrega una foto al progreso";
+"a11y_log_save_edit" = "Guarda los cambios realizados en este progreso";
+"a11y_log_picker_edit" = "Selecciona una foto desde tu biblioteca";
+"a11y_register_button" = "Crea una nueva cuenta con los datos ingresados";
+"a11y_stats_export" = "Exportar estadísticas en formato CSV";
+"a11y_stats_tasks_chart" = "Gráfico de tareas";
+"a11y_stats_progress_chart" = "Gráfico de progreso";
+"a11y_stats_top_crops" = "Cultivos más frecuentes";
+"a11y_stats_notif_actions" = "Acciones de notificaciones";
+"a11y_profile_achievements" = "Ver todos los logros";
+"a11y_profile_language" = "Selecciona el idioma de la aplicación";
+"a11y_profile_notifications" = "Activa o desactiva todas las notificaciones";
+"a11y_profile_photo" = "Foto de perfil";
+"a11y_profile_avatar_default" = "Avatar de perfil predeterminado";
+"a11y_profile_preview" = "Vista previa de la imagen seleccionada";
+"a11y_profile_save_photo" = "Guardar imagen como foto de perfil";
+"a11y_stats_tasks_value" = "Completadas %ld, Pendientes %ld, Atrasadas %ld";
+"a11y_stats_progress_value" = "Mostrando %ld registros de progreso en los últimos %@ días";
+"a11y_stats_all" = "todos";

@@ -145,7 +145,7 @@ public struct RecommendationHelper {
                     reasons.insert(contentsOf: fit.reasons.map(climateReasonText), at: 0)
                 }
 
-                score += Double.random(in: 0..<4)
+                score += stableJitter(for: c.cropID)
                 recommendations.append(CropRecommendation(crop: c, score: score, reasons: reasons))
             }
 
@@ -197,6 +197,16 @@ public struct RecommendationHelper {
         case .frostTolerant: return t("recommendations_reason_frost_ok")
         case .heatRisk: return t("recommendations_reason_heat_risk")
         }
+    }
+
+    /// Desempate pequeño (0..<4) estable: depende del cultivo y del día, no de cada recarga,
+    /// para que la lista no se reordene sola cada vez que se abre el Dashboard.
+    private static func stableJitter(for id: UUID?, date: Date = Date()) -> Double {
+        guard let id = id else { return 0 }
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+        var h: UInt64 = 1469598103934665603
+        for b in (id.uuidString + String(day)).utf8 { h = (h ^ UInt64(b)) &* 1099511628211 }
+        return Double(h % 4000) / 1000.0
     }
 
     private static func seasonDisplayNameForKey(_ key: String) -> String {
