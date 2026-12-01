@@ -584,3 +584,9 @@
 /* Estados vacíos (assets) */
 "explore_no_results" = "Ningún cultivo coincide con tu búsqueda";
 "tasks_list_empty" = "Aún no tienes tareas aquí";
+
+/* Cuentas: errores de registro e inicio de sesión */
+"error_email_taken" = "El correo ya está en uso.";
+"error_invalid_credentials" = "Correo o contraseña incorrectos.";
+"error_password_short" = "La contraseña debe tener al menos 8 caracteres.";
+"error_invalid_email" = "Escribe un correo válido, por ejemplo nombre@correo.com.";

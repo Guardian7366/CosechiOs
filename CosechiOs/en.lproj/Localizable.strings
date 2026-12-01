@@ -584,3 +584,9 @@
 /* Estados vacíos (assets) */
 "explore_no_results" = "No crops match your search";
 "tasks_list_empty" = "You have no tasks here yet";
+
+/* Cuentas: errores de registro e inicio de sesión */
+"error_email_taken" = "That email is already in use.";
+"error_invalid_credentials" = "Incorrect email or password.";
+"error_password_short" = "The password must be at least 8 characters long.";
+"error_invalid_email" = "Enter a valid email, for example name@mail.com.";

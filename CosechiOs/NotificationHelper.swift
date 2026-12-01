@@ -21,6 +21,14 @@ struct NotificationHelper {
         )
     }
 
+    /// Cancela todo lo pendiente y retira lo ya entregado (al cerrar sesión, para que los
+    /// recordatorios de una cuenta no lleguen a quien use el dispositivo después).
+    static func cancelAllNotifications() {
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+    }
+
     /// Fecha a la que debe sonar el recordatorio: `dueDate` menos `relativeDays` días,
     /// conservando la hora y los minutos elegidos (antes se perdían y sonaba a medianoche).
     static func reminderDate(dueDate: Date, relativeDays: Int, calendar: Calendar = .current) -> Date {

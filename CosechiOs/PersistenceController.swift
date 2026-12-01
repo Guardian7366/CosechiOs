@@ -7,8 +7,14 @@ final class PersistenceController {
 
     let container: NSPersistentContainer
 
-    init(inMemory: Bool = false) {
-        container = NSPersistentContainer(name: "CosechiOsModel")
+    /// - Parameter model: modelo ya cargado. Las pruebas reutilizan el de `shared` para no
+    ///   registrar dos veces las mismas clases de Core Data.
+    init(inMemory: Bool = false, model: NSManagedObjectModel? = nil) {
+        if let model = model {
+            container = NSPersistentContainer(name: "CosechiOsModel", managedObjectModel: model)
+        } else {
+            container = NSPersistentContainer(name: "CosechiOsModel")
+        }
 
         // Si pedimos inMemory (para tests) sustituimos la descripción por una en memoria
         if inMemory {
