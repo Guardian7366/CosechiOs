@@ -27,7 +27,7 @@ enum UserDataExport {
 
         let tasks = ((user.tasks as? Set<TaskEntity>) ?? []).sorted { ($0.dueDate ?? .distantPast) < ($1.dueDate ?? .distantPast) }
         let logs = ((user.progressLogs as? Set<ProgressLog>) ?? []).sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
-        let collections = ((user.collections as? Set<UserCollection>) ?? []).sorted { $0.addedAt < $1.addedAt }
+        let collections = ((user.collections as? Set<UserCollection>) ?? []).sorted { ($0.addedAt ?? .distantPast) < ($1.addedAt ?? .distantPast) }
 
         let payload: [String: Any] = [
             "exportedAt": iso.string(from: Date()),
