@@ -107,6 +107,7 @@ struct AppRootView: View {
     @EnvironmentObject var theme: AeroTheme
     @EnvironmentObject var appState: AppState
     @Environment(\.managedObjectContext) var viewContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showStoreResetNotice = UserDefaults.standard.bool(forKey: StoreBackup.noticeKey)
 
     var body: some View {
@@ -119,6 +120,10 @@ struct AppRootView: View {
         }
         // Aplico el background AQUÍ dentro del body: theme ya está disponible en este punto.
         .frutigerAeroBackground()
+        .onChange(of: scenePhase) { phase in
+            // Lo que llegó con la app cerrada o en segundo plano pasa al historial de notificaciones.
+            if phase == .active { NotificationLogHelper.syncDelivered(context: viewContext) }
+        }
         .alert(LocalizedStringKey("store_reset_title"), isPresented: $showStoreResetNotice) {
             Button("OK") { UserDefaults.standard.set(false, forKey: StoreBackup.noticeKey) }
         } message: {

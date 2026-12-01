@@ -598,3 +598,11 @@
 /* Almacén de datos */
 "store_reset_title" = "Database reset";
 "store_reset_message" = "The app database could not be opened and a new one was created. Your previous data was not deleted: it was saved in a backup copy on the device.";
+
+/* Historial de notificaciones */
+"history_type_task" = "Task";
+"history_type_tip" = "Tip";
+"history_type_crop" = "Crop";
+"history_type_other" = "Other";
+"history_time_label" = "Notification time";
+"profile_export_error" = "Could not export: %@";

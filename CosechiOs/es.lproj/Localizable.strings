@@ -598,3 +598,11 @@
 /* Almacén de datos */
 "store_reset_title" = "Base de datos reiniciada";
 "store_reset_message" = "No se pudo abrir la base de datos de la app y se creó una nueva. Tus datos anteriores no se borraron: se guardaron en una copia de respaldo en el dispositivo.";
+
+/* Historial de notificaciones */
+"history_type_task" = "Tarea";
+"history_type_tip" = "Consejo";
+"history_type_crop" = "Cultivo";
+"history_type_other" = "Otro";
+"history_time_label" = "Hora de la notificación";
+"profile_export_error" = "No se pudo exportar: %@";
