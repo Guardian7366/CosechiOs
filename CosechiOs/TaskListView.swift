@@ -2,6 +2,13 @@
 import SwiftUI
 import CoreData
 
+/// Un grupo de la lista (encabezado + sus tareas).
+private struct TaskGroup: Identifiable {
+    let section: TaskSection
+    let tasks: [TaskEntity]
+    var id: Int { section.rawValue }
+}
+
 struct TaskListView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var appState: AppState
@@ -56,44 +63,15 @@ struct TaskListView: View {
                         .listRowBackground(Color.clear)
                     }
 
-                    // HOY
-                    let todayTasks = filteredTasks.filter {
-                        $0.dueDate != nil && Calendar.current.isDateInToday($0.dueDate!)
-                    }
-                    if !todayTasks.isEmpty {
-                        Section(header: Text("task_today").font(.headline).aeroTextPrimary(theme)) {
-                            ForEach(todayTasks, id: \.objectID) { task in
+                    // Cada tarea cae en un solo grupo: atrasadas, hoy, próximas, sin fecha o completadas.
+                    ForEach(sections) { group in
+                        Section(header: Text(LocalizedStringKey(group.section.titleKey)).font(.headline).aeroTextPrimary(theme)) {
+                            ForEach(group.tasks, id: \.objectID) { task in
                                 taskRow(task)
                             }
                             .listRowBackground(Color.clear)
                         }
-                        .accessibilityLabel(Text("task_today"))
-                    }
-
-                    // PRÓXIMAS
-                    let upcoming = filteredTasks.filter {
-                        $0.dueDate != nil && $0.dueDate! > today
-                    }
-                    if !upcoming.isEmpty {
-                        Section(header: Text("task_upcoming").font(.headline).aeroTextPrimary(theme)) {
-                            ForEach(upcoming, id: \.objectID) { task in
-                                taskRow(task)
-                            }
-                            .listRowBackground(Color.clear)
-                        }
-                        .accessibilityLabel(Text("task_upcoming"))
-                    }
-
-                    // COMPLETADAS
-                    let completed = filteredTasks.filter { $0.status == "completed" }
-                    if !completed.isEmpty {
-                        Section(header: Text("task_completed").font(.headline).aeroTextPrimary(theme)) {
-                            ForEach(completed, id: \.objectID) { task in
-                                taskRow(task)
-                            }
-                            .listRowBackground(Color.clear)
-                        }
-                        .accessibilityLabel(Text("task_completed"))
+                        .accessibilityLabel(Text(LocalizedStringKey(group.section.titleKey)))
                     }
                 }
                 .listStyle(.insetGrouped)
@@ -134,6 +112,18 @@ struct TaskListView: View {
 
     // MARK: - Helpers
 
+    /// Tareas del filtro actual agrupadas y en orden; los grupos vacíos no aparecen.
+    private var sections: [TaskGroup] {
+        let now = Date()
+        let grouped = Dictionary(grouping: filteredTasks) {
+            TaskSection.of(status: $0.status, dueDate: $0.dueDate, now: now)
+        }
+        return TaskSection.allCases.compactMap { section in
+            guard let tasks = grouped[section], !tasks.isEmpty else { return nil }
+            return TaskGroup(section: section, tasks: tasks)
+        }
+    }
+
     private var filteredTasks: [TaskEntity] {
         guard let uid = appState.currentUserID else { return [] }
 
@@ -160,13 +150,13 @@ struct TaskListView: View {
                         .strikethrough(task.status == "completed")
 
                     if let due = task.dueDate {
-                        Text("task_due_prefix \(due.formatted(date: .abbreviated, time: .shortened))")
+                        Text("\(LocalizationHelper.shared.localized("task_due_prefix")) \(due.formatted(date: .abbreviated, time: .shortened))")
                             .font(.caption)
                             .aeroTextSecondary(theme)
                     }
 
                     if let crop = task.crop {
-                        Text("\(LocalizationHelper.shared.localized("task_crop_prefix")) \(crop.name ?? "-")")
+                        Text("\(LocalizationHelper.shared.localized("task_crop_prefix")) \(LocalizationHelper.shared.localized(crop.name ?? "-"))")
                             .font(.caption2)
                             .aeroTextSecondary(theme)
                     }
@@ -209,24 +199,20 @@ struct TaskListView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("task_delete_label"))
-                .accessibilityHint(Text("Muestra una alerta para confirmar eliminación"))
+                .accessibilityHint(Text("task_delete_hint"))
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(task.title ?? LocalizationHelper.shared.localized("task_no_title")))
-        .accessibilityValue(Text(task.status == "completed" ? "Completada" : "Pendiente"))
+        .accessibilityValue(Text(LocalizedStringKey(task.status == "completed" ? "task_status_completed" : "task_status_pending")))
     }
 
     private func completeTask(_ task: TaskEntity) {
-        task.status = "completed"
-        task.updatedAt = Date()
-        NotificationHelper.cancelNotification(for: task)
         do {
-            try viewContext.save()
+            try TaskHelper.complete(task, in: viewContext)
         } catch {
             print("❌ Error guardando completion: \(error)")
-            viewContext.rollback()
         }
     }
 

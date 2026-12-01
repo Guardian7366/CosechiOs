@@ -472,7 +472,7 @@
 "task_days_before" = "Days before:";
 
 /* Relative date prefix */
-"task_due_prefix" = "Due in";
+"task_due_prefix" = "Due:";
 
 /* Dashboard progress logs metric */
 "dashboard_metrics_progresslogs" = "Progress logs";
@@ -590,3 +590,7 @@
 "error_invalid_credentials" = "Incorrect email or password.";
 "error_password_short" = "The password must be at least 8 characters long.";
 "error_invalid_email" = "Enter a valid email, for example name@mail.com.";
+
+/* Lista de tareas */
+"task_section_overdue" = "Overdue";
+"task_section_no_date" = "No date";
