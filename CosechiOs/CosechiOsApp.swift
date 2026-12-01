@@ -23,6 +23,10 @@ final class AppState: ObservableObject {
         currentUserID = userID
         isAuthenticated = true
         SessionStore.save(userID)
+        // Con sesión abierta ya tiene sentido pedir permiso (iOS solo pregunta la primera vez).
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, error in
+            if let error = error { print("❌ Error en permisos de notificaciones: \(error.localizedDescription)") }
+        }
         guard rescheduleNotifications else { return }
         let fr: NSFetchRequest<User> = User.fetchRequest()
         fr.predicate = NSPredicate(format: "userID == %@", userID as CVarArg)
@@ -76,8 +80,7 @@ struct CosechiOsApp: App {
         ctx.perform {
             SeedData.populateIfNeeded(context: ctx)
         }
-
-        requestNotificationPermissions()
+        // El permiso de notificaciones se pide al iniciar sesión (AppState.signIn), no antes de tener cuenta.
     }
 
     var body: some Scene {
@@ -94,12 +97,6 @@ struct CosechiOsApp: App {
         }
     }
 
-    private func requestNotificationPermissions() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if granted { print("🔔 Notificaciones permitidas") }
-            else if let error = error { print("❌ Error en permisos de notificaciones: \(error.localizedDescription)") }
-        }
-    }
 }
 
 // Root wrapper view: aplica el background (FRUTIGER) asegurándose que theme ya esté disponible.

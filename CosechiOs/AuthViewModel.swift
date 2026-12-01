@@ -68,7 +68,7 @@ final class AuthViewModel: ObservableObject {
 
             // Guardar hash+salt en Keychain (no sincronizable)
             let salt = randomSalt()
-            let hash = sha256Hex(password: password, salt: salt)
+            let hash = PasswordHasher.hash(password: password, salt: salt)
             try KeychainHelper.savePasswordPayload(email: email.lowercased(), passwordHash: hash, salt: salt, synchronizable: false)
         } catch {
             // No dejar una cuenta a medias si algo falla
@@ -90,10 +90,21 @@ final class AuthViewModel: ObservableObject {
         guard let user = users.first else { throw AuthError.invalidCredentials }
 
         // Leer keychain
+        // El llavero guarda la cuenta con el correo en minúsculas: antes se buscaba tal como se escribió,
+        // así que "Ana@Correo.com" no podía entrar.
+        let account = email.lowercased()
         do {
-            let payload = try KeychainHelper.readPasswordPayload(email: email, synchronizable: false)
-            let attemptHash = sha256Hex(password: password, salt: payload.salt)
-            guard attemptHash == payload.hash else { throw AuthError.invalidCredentials }
+            let payload = try KeychainHelper.readPasswordPayload(email: account, synchronizable: false)
+            guard PasswordHasher.verify(password: password, salt: payload.salt, stored: payload.hash) else {
+                throw AuthError.invalidCredentials
+            }
+            // Actualiza hashes antiguos (SHA-256 simple) a PBKDF2 sin pedir nada al usuario.
+            if PasswordHasher.isLegacy(payload.hash) {
+                let salt = randomSalt()
+                try? KeychainHelper.savePasswordPayload(email: account,
+                                                         passwordHash: PasswordHasher.hash(password: password, salt: salt),
+                                                         salt: salt, synchronizable: false)
+            }
 
             self.currentUserID = user.value(forKey: "userID") as? UUID
             self.isAuthenticated = true
