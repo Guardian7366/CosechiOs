@@ -10,6 +10,7 @@ final class PersistenceController {
     /// - Parameter model: modelo ya cargado. Las pruebas reutilizan el de `shared` para no
     ///   registrar dos veces las mismas clases de Core Data.
     init(inMemory: Bool = false, model: NSManagedObjectModel? = nil) {
+        StringListTransformer.register() // antes de cargar el almacén
         if let model = model {
             container = NSPersistentContainer(name: "CosechiOsModel", managedObjectModel: model)
         } else {
@@ -40,13 +41,15 @@ final class PersistenceController {
         container.loadPersistentStores { [container] storeDescription, error in
             if let error = error as NSError? {
                 print("❌ Error cargando persistent store: \(error), \(error.userInfo)")
-                // La base de datos local no contiene datos críticos: si no se puede abrir
-                // (p. ej. esquema incompatible) se reinicia en vez de cerrar la app.
+                // Si la base no se puede abrir (p. ej. esquema incompatible) NO se borra: se aparta el
+                // archivo en una carpeta de respaldo y se crea una base nueva, y la app avisa al usuario.
                 guard let url = storeDescription.url, storeDescription.type != NSInMemoryStoreType else {
                     fatalError("❌ Error cargando persistent store: \(error)")
                 }
                 do {
-                    try container.persistentStoreCoordinator.destroyPersistentStore(at: url, ofType: storeDescription.type, options: nil)
+                    let backup = try StoreBackup.moveAside(storeURL: url, into: StoreBackup.defaultRoot)
+                    print("🗄️ Base de datos respaldada en \(backup.path)")
+                    UserDefaults.standard.set(true, forKey: StoreBackup.noticeKey)
                     container.loadPersistentStores { _, retryError in
                         if let retryError = retryError {
                             fatalError("❌ No se pudo recrear el persistent store: \(retryError)")
@@ -54,7 +57,7 @@ final class PersistenceController {
                         print("♻️ Persistent store recreado tras un error de carga")
                     }
                 } catch {
-                    fatalError("❌ No se pudo reiniciar el persistent store: \(error)")
+                    fatalError("❌ No se pudo respaldar el persistent store: \(error)")
                 }
             } else {
                 print("✅ Loaded persistent store: \(storeDescription.url?.lastPathComponent ?? storeDescription.type)")
