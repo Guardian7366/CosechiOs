@@ -39,6 +39,30 @@ struct StoreBackupTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: backup.path) == ["CosechiOsModel.sqlite"])
     }
 
+    @Test func failedBackupPutsEveryFileBack() throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = dir.appendingPathComponent("CosechiOsModel.sqlite")
+        try Data("db".utf8).write(to: store)
+        try Data("wal".utf8).write(to: URL(fileURLWithPath: store.path + "-wal"))
+
+        // La carpeta destino ya trae un "-wal": la base se mueve bien pero mover el -wal falla.
+        let now = Date(timeIntervalSince1970: 5_000)
+        let root = dir.appendingPathComponent("backups")
+        let folder = root.appendingPathComponent(StoreBackup.folderName(for: now))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("otro".utf8).write(to: folder.appendingPathComponent("CosechiOsModel.sqlite-wal"))
+
+        #expect(throws: (any Error).self) {
+            try StoreBackup.moveAside(storeURL: store, into: root, now: now)
+        }
+        // Nada se perdió: la base volvió a su sitio junto a su -wal, y lo que ya había en la carpeta sigue ahí.
+        #expect(try Data(contentsOf: store) == Data("db".utf8))
+        #expect(try Data(contentsOf: URL(fileURLWithPath: store.path + "-wal")) == Data("wal".utf8))
+        #expect(try Data(contentsOf: folder.appendingPathComponent("CosechiOsModel.sqlite-wal")) == Data("otro".utf8))
+        #expect(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("CosechiOsModel.sqlite").path))
+    }
+
     @Test func twoBackupsAtDifferentTimesDoNotCollide() throws {
         let dir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
